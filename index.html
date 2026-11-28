@@ -208,7 +208,7 @@ dl.terms dd{margin:0;font-weight:700}
 /* ガチャ：決まった／まだの色分け */
 .order li.ok{background:var(--mint);color:#1D2B53;border-color:#1D2B53}
 .order li.ok .lapn small{color:#1D2B53}
-.order li.fx{background:#C9EEFF;color:#1D2B53;border-color:#1D2B53}
+.order li.fx{background:var(--mint);color:#1D2B53;border-color:#1D2B53}
 .order li.fx .lapn small{color:#1D2B53}
 .order li.q{background:transparent;border-style:dashed;border-color:var(--mute)}
 .order li.mine{background:var(--sun)}
@@ -720,7 +720,7 @@ function renderGacha(S){
       (adm?'<button class="btn sm'+(gui.swapA===i?' main':'')+'" type="button" data-g="swap" data-s="'+i+'">'+(gui.swapA===i?'どこと？':'入替')+'</button>':'')+'</li>';}
   var nDone=0;for(var j=1;j<=GOAL_LAPS;j++)if(G.byLap[j])nDone++;
   $('g-order').innerHTML=o;
-  $('g-legend').innerHTML='<span class="l1"><i></i>確定</span><span class="l2"><i></i>ガチャで決定</span>'+(gui.me?'<span class="l3"><i></i>'+esc(gui.me)+'さん</span>':'')+'<span class="l4"><i></i>まだ（'+(GOAL_LAPS-nDone)+'周）</span>';
+  $('g-legend').innerHTML='<span class="l2"><i></i>決定</span>'+(gui.me?'<span class="l3"><i></i>'+esc(gui.me)+'さん</span>':'')+'<span class="l4"><i></i>まだ（'+(GOAL_LAPS-nDone)+'周）</span>';
   var a='';
   if(adm){
     var undo=POOL.filter(function(nm){return G.evOf[nm];});
