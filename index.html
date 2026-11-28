@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>KASHIWAリレーマラソン しおり</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+/* Layout: 遠足のしおり。空色の地に、黄色とコーラルのシール。太いふちと影つきのカードを縦に積む */
+:root{
+  --canvas:#DDF3FF;   /* 冬晴れの空 */
+  --paper:#FFFFFF;
+  --ink:#1D2B53;      /* 紺のふち */
+  --mute:#56618A;
+  --sun:#FFD23F;      /* タスキの黄 */
+  --pop:#FF6B6B;      /* コーラル */
+  --mint:#3DDC97;
+  --tint:#EEF9FF;
+  --hair:#C9DDEE;
+  --warn:#D13B3B;
+  --shadow:#1D2B53;
+  --disp:"Mochiy Pop One","Hiragino Maru Gothic ProN","Yu Gothic UI",sans-serif;
+  --body:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic UI",system-ui,sans-serif;
+  --r:20px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --canvas:#101B3A;--paper:#1B2A55;--ink:#F4F7FF;--mute:#AFBBDD;--sun:#FFD23F;--pop:#FF8585;--mint:#55E6AE;
+  --tint:#24356A;--hair:#34477F;--warn:#FF8F8F;--shadow:#050A18;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --canvas:#101B3A;--paper:#1B2A55;--ink:#F4F7FF;--mute:#AFBBDD;--sun:#FFD23F;--pop:#FF8585;--mint:#55E6AE;
+  --tint:#24356A;--hair:#34477F;--warn:#FF8F8F;--shadow:#050A18;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--canvas);color:var(--ink);font:500 15.5px/1.75 var(--body);margin:0;
+  background-image:radial-gradient(var(--paper) 2.5px,transparent 3px);background-size:26px 26px}
+a{color:inherit;font-weight:900;text-underline-offset:3px;text-decoration-color:var(--pop);text-decoration-thickness:3px}
+h1,h2,h3{margin:0;text-wrap:balance;line-height:1.4}
+h2{font-family:var(--disp);font-weight:400;font-size:20px}
+h3{font-family:var(--disp);font-weight:400;font-size:16.5px}
+p{margin:0}
+.wrap{max-width:720px;margin:0 auto;padding-inline:16px}
+img.ic{width:60px;height:60px;flex:none;object-fit:contain;background:#fff;border:3px solid var(--ink);border-radius:50%;padding:6px}
+img{max-width:100%}
+.hd{display:flex;gap:10px;align-items:center}
+
+/* hero */
+.hero{background:var(--sun);color:#1D2B53;border-bottom:4px solid #1D2B53;
+  background-image:radial-gradient(rgba(255,255,255,.55) 5px,transparent 6px);background-size:34px 34px}
+.hero .wrap{padding-block:20px 0;display:grid;gap:10px}
+.eyebrow{font-family:var(--disp);font-size:12.5px;letter-spacing:.06em;background:#1D2B53;color:#FFD23F;border-radius:99px;padding:2px 14px;width:fit-content;transform:rotate(-2deg)}
+.hero h1{font-family:var(--disp);font-weight:400;font-size:clamp(28px,8.4vw,46px);line-height:1.2;color:#1D2B53;
+  text-shadow:3px 3px 0 #fff}
+.hero h1 span{display:inline-block}
+.hero h1 small{display:block;font-size:.4em;margin-top:8px;text-shadow:none;background:#fff;border:2.5px solid #1D2B53;border-radius:99px;padding:2px 14px;width:fit-content;max-width:100%}
+.facts{display:flex;flex-wrap:wrap;gap:6px 8px;font-weight:900;font-size:13.5px}
+.facts span{white-space:nowrap;background:#fff;border:2.5px solid #1D2B53;border-radius:99px;padding:1px 12px;box-shadow:2px 2px 0 #1D2B53}
+.facts span:nth-child(2){background:#FF6B6B;color:#fff}
+.facts span:nth-child(3){background:#3DDC97}
+.parade{display:flex;justify-content:center;align-items:flex-end;gap:clamp(6px,3vw,22px);margin-top:6px;border-bottom:4px dashed #1D2B53}
+.parade img{height:clamp(96px,30vw,150px);width:auto}
+.parade img.sm{height:clamp(70px,21vw,108px)}
+
+/* tabs */
+.tabs{position:sticky;top:0;z-index:9;background:var(--canvas);border-bottom:3px solid var(--ink)}
+.tabs .wrap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding-block:9px}
+.tab{appearance:none;font:inherit;font-family:var(--disp);color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:99px;min-height:44px;font-size:11.5px;cursor:pointer;padding:2px 0;letter-spacing:-.03em;box-shadow:2px 3px 0 var(--shadow)}
+.tab[aria-selected="true"]{background:#1D2B53;color:#FFD23F;border-color:#1D2B53;transform:translateY(2px);box-shadow:0 1px 0 var(--shadow)}
+.tab:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+
+main .wrap{padding-block:18px 48px}
+section[role="tabpanel"]{display:grid;gap:18px}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:var(--r);padding:16px;display:grid;gap:11px;min-width:0;box-shadow:4px 5px 0 var(--shadow)}
+.card.key{background:var(--paper);border-top-width:12px;border-top-color:var(--pop)}
+.card.tint{background:var(--tint)}
+.card.warn{border-color:var(--warn)}
+.lead{color:var(--mute);font-weight:700}
+.small{font-size:13px;color:var(--mute);font-weight:700}
+ul.tidy{margin:0;padding-left:1.25em;display:grid;gap:6px}
+ul.tidy li::marker{color:var(--pop)}
+dl.terms{margin:0;display:grid;grid-template-columns:minmax(78px,auto) minmax(0,1fr);gap:8px 14px}
+dl.terms dt{font-weight:900;font-size:13px;background:var(--sun);color:#1D2B53;border-radius:99px;padding:0 10px;height:fit-content;text-align:center;border:2px solid #1D2B53}
+dl.terms dd{margin:0;font-weight:700}
+.pill{display:inline-block;border-radius:99px;padding:0 10px;font-size:11.5px;font-weight:900;line-height:1.8;vertical-align:1px;white-space:nowrap}
+.pill.tbd{background:var(--paper);color:var(--warn);border:2px dashed var(--warn)}
+
+/* timeline */
+.tl{display:grid;margin:0;padding:0;list-style:none}
+.tl li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:9px 0;border-top:2px dotted var(--hair);align-items:start}
+.tl li:first-child{border-top:0}
+.tl b.t{font-family:var(--disp);font-weight:400;font-size:15px;line-height:1.9;text-align:center;border-radius:99px;font-variant-numeric:tabular-nums;color:var(--mute)}
+.tl li.us b.t{background:var(--sun);color:#1D2B53;border:2px solid #1D2B53}
+.tl span{font-weight:700}
+.tl li.us span b{font-weight:900}
+.tl span small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+
+/* stat tiles */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{border:3px solid var(--ink);border-radius:16px;padding:8px 6px;text-align:center;background:var(--sun);color:#1D2B53}
+.stat:nth-child(2){background:var(--mint)}
+.stat:nth-child(3){background:var(--pop);color:#fff}
+.stat b{display:block;font-family:var(--disp);font-weight:400;font-size:27px;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;font-weight:900}
+
+/* lap board：タップで入れ替え */
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.lap{appearance:none;font:inherit;text-align:left;cursor:pointer;min-height:56px;padding:5px 9px;border-radius:14px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);display:grid;align-content:center;min-width:0;box-shadow:2px 3px 0 var(--shadow)}
+.lap small{font-size:11px;font-weight:900;color:var(--mute);line-height:1.3}
+.lap b{font-size:13.5px;font-weight:900;line-height:1.3;overflow-wrap:anywhere}
+.lap.alt{background:var(--tint)}
+.lap[aria-pressed="true"]{background:var(--sun);color:#1D2B53;transform:translateY(2px) rotate(-2deg);box-shadow:0 1px 0 var(--shadow)}
+.lap[aria-pressed="true"] small{color:#1D2B53}
+.lap.empty b{color:var(--warn)}
+.assign{display:grid;gap:8px;background:var(--tint);border:2px dashed var(--ink);border-radius:16px;padding:12px}
+.names{display:flex;flex-wrap:wrap;gap:6px}
+.btn{appearance:none;font:inherit;font-weight:900;font-size:13.5px;min-height:42px;padding:0 15px;border-radius:99px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer;box-shadow:2px 3px 0 var(--shadow)}
+.btn.main{background:#1D2B53;color:#FFD23F}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.out{width:100%;min-height:120px;font:500 13px/1.6 var(--body);border:2px solid var(--ink);border-radius:12px;padding:8px;background:var(--paper);color:var(--ink)}
+.msg{font-size:13px;font-weight:900;color:var(--mute)}
+
+/* runners */
+.runners{list-style:none;margin:0;padding:0;display:grid}
+.runners li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:2px dotted var(--hair)}
+.runners li:first-child{border-top:0}
+.no{width:36px;height:36px;border-radius:50%;background:var(--sun);color:#1D2B53;border:3px solid var(--ink);font-family:var(--disp);font-size:14px;line-height:30px;text-align:center}
+.runners li:nth-child(3n+2) .no{background:var(--mint)}
+.runners li:nth-child(3n) .no{background:var(--pop);color:#fff}
+.who{min-width:0}
+.who b{display:block;font-size:16px;font-weight:900;overflow-wrap:anywhere}
+.who small{display:block;font-size:12.5px;color:var(--warn);font-weight:700}
+.laps{text-align:right}
+.laps b{font-family:var(--disp);font-weight:400;font-size:19px}
+.laps small{display:block;font-size:12px;color:var(--mute);font-weight:700;font-variant-numeric:tabular-nums}
+.pips{display:inline-flex;gap:3px;margin-right:6px;vertical-align:2px}
+.pips i{width:10px;height:10px;border-radius:50%;background:var(--sun);border:2px solid var(--ink)}
+
+/* checklist */
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:700;cursor:pointer}
+.check input{width:22px;height:22px;margin-top:3px;accent-color:var(--pop);flex:none}
+/* ===== 記録タブ ===== */
+.now{display:grid;gap:4px;text-align:center}
+.now .big{font-family:var(--disp);font-size:clamp(40px,13vw,60px);line-height:1.1;font-variant-numeric:tabular-nums}
+.now .big small{font-size:.38em}
+.now .who{font-size:18px;font-weight:900}
+.now .who b{background:var(--sun);color:#1D2B53;border:2.5px solid #1D2B53;border-radius:99px;padding:0 12px}
+.now .clock{font-family:var(--disp);font-size:26px;font-variant-numeric:tabular-nums}
+.bar{height:16px;border:3px solid var(--ink);border-radius:99px;background:var(--tint);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--mint);border-right:3px solid var(--ink)}
+.pace{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pace div{border:2.5px solid var(--ink);border-radius:14px;padding:6px 4px;text-align:center;background:var(--tint)}
+.pace b{display:block;font-family:var(--disp);font-weight:400;font-size:19px;font-variant-numeric:tabular-nums}
+.pace span{font-size:11.5px;font-weight:900;color:var(--mute)}
+.pace .ok{background:var(--mint);color:#1D2B53}.pace .ok span{color:#1D2B53}
+.pace .ng{background:var(--pop);color:#fff}.pace .ng span{color:#fff}
+.rec{border-color:var(--pop);border-width:4px}
+.rec h3{color:var(--pop)}
+.go{appearance:none;font:inherit;font-family:var(--disp);width:100%;min-height:96px;border:4px solid #1D2B53;border-radius:24px;background:#FF6B6B;color:#fff;font-size:24px;line-height:1.3;cursor:pointer;box-shadow:4px 6px 0 var(--shadow)}
+.go small{display:block;font-family:var(--body);font-weight:900;font-size:13px}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 var(--shadow)}
+.go.start{background:#3DDC97;color:#1D2B53}
+/* 走順ガチャ */
+.gacha{border-color:var(--pop);border-width:4px}
+.gm{display:block;width:150px;height:auto;margin:4px auto 0}
+.gm .handle{transform-box:fill-box;transform-origin:center}
+.gacha.spin .gm .handle{animation:gturn .5s linear infinite}
+.gacha.spin .gm .balls{animation:gshake .18s linear infinite}
+.gm .cap{opacity:0}
+.gacha.drop .gm .cap{animation:gdrop .5s ease-out forwards}
+@keyframes gturn{to{transform:rotate(360deg)}}
+@keyframes gshake{0%{transform:translate(0,0)}25%{transform:translate(2px,-2px)}50%{transform:translate(-2px,1px)}75%{transform:translate(1px,2px)}100%{transform:translate(0,0)}}
+@keyframes gdrop{0%{opacity:1;transform:translateY(-14px)}70%{opacity:1;transform:translateY(4px)}100%{opacity:1;transform:translateY(0)}}
+.g-roll{font-family:var(--disp);font-size:40px;text-align:center;margin:6px 0 0;min-height:52px}
+.g-res{text-align:center;margin:8px 0 4px;animation:gpop .45s cubic-bezier(.3,1.6,.5,1)}
+.g-res .num{display:inline-block;font-family:var(--disp);font-size:56px;line-height:1.1;background:var(--sun);color:#1D2B53;border:4px solid #1D2B53;border-radius:24px;padding:4px 22px;transform:rotate(-3deg);box-shadow:3px 4px 0 var(--shadow)}
+.g-res p{margin:10px 0 0;font-weight:900}
+@keyframes gpop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+.g-who{text-align:center;margin:8px 0}
+.g-go{display:block;width:100%;margin:10px 0 4px;font-family:var(--disp);font-size:20px;min-height:58px;border-radius:99px;border:4px solid #1D2B53;background:var(--pop);color:#fff;box-shadow:3px 4px 0 #1D2B53;cursor:pointer}
+.g-go:disabled{opacity:.45;cursor:default}
+.order{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.order li{display:flex;align-items:center;gap:10px;border:2.5px solid var(--ink);border-radius:14px;padding:6px 10px;background:var(--paper)}
+.order li .no{flex:none}
+.order li .nm{flex:1;font-weight:900}
+.order li .nm small{display:block;font-weight:700;color:var(--mute);font-size:12px}
+.order li.q .nm{color:var(--mute)}
+.order li.mine{background:var(--sun);color:#1D2B53}
+.order li.mine .nm small{color:#1D2B53}
+.order li .tag{font-size:11px;font-weight:900;border:2px solid var(--ink);border-radius:99px;padding:0 8px}
+.order li .tag.fix{background:var(--mint);color:#1D2B53}
+@media (prefers-reduced-motion:reduce){.gacha *{animation:none!important}.gm .cap{opacity:1}}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{appearance:none;font:inherit;font-weight:900;font-size:14px;min-height:42px;padding:0 13px;border-radius:99px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--sun);color:#1D2B53}
+.chip small{font-weight:700;font-size:11px;color:var(--mute);margin-left:3px}
+.chip[aria-pressed="true"] small{color:#1D2B53}
+.ask{display:grid;gap:8px;background:var(--tint);border:2px dashed var(--ink);border-radius:16px;padding:12px}
+.ask p{font-weight:900}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.tbl th{font-size:12px;color:var(--mute);text-align:left;font-weight:900;padding:4px 6px;border-bottom:3px solid var(--ink)}
+.tbl td{padding:7px 6px;border-bottom:2px dotted var(--hair);font-weight:700}
+.tbl td.n{font-family:var(--disp);font-weight:400;width:2.6em}
+.tbl td.r,.tbl th.r{text-align:right}
+.tbl tr.best td{background:color-mix(in srgb,var(--sun) 35%,transparent)}
+.tbl button{appearance:none;font:inherit;font-weight:900;background:none;border:0;padding:0;color:inherit;text-decoration:underline dotted;cursor:pointer}
+.scroll{overflow-x:auto}
+.syncline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.warnbox{background:var(--paper);border:2.5px dashed var(--warn);color:var(--warn);border-radius:14px;padding:8px 12px;font-weight:900;font-size:13.5px}
+.btn.danger{border-color:var(--warn);color:var(--warn)}
+.btn.sm{min-height:36px;font-size:12.5px;padding:0 12px}
+@media (prefers-reduced-motion:no-preference){.tab,.lap{transition:transform .12s,background .12s}}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">2026.12.5 SAT</div>
+    <h1><span>KASHIWA</span><span>リレーマラソン</span><small>#みんなでリレーマラソンチャレンジ2026</small></h1>
+    <div class="facts"><span>12/5（土）</span><span>8:30 集合</span><span>10:00 スタート</span><span>柏の葉公園 総合競技場</span></div>
+    <div class="parade">
+      <img src="images/sports_marathon_woman.png" alt="" class="sm">
+      <img src="images/sports_ekiden_man.png" alt="タスキを渡す駅伝ランナーのイラスト">
+      <img src="images/sports_ekiden_woman.png" alt="">
+      <img src="images/sports_marathon_man.png" alt="" class="sm">
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="しおりの章">
+  <div class="wrap">
+    <button class="tab" role="tab" id="t-overview" aria-controls="overview">概要</button>
+    <button class="tab" role="tab" id="t-runners" aria-controls="runners">走者</button>
+    <button class="tab" role="tab" id="t-day" aria-controls="day">当日</button>
+    <button class="tab" role="tab" id="t-record" aria-controls="record">記録</button>
+    <button class="tab" role="tab" id="t-after" aria-controls="after">アフター</button>
+    <button class="tab" role="tab" id="t-packing" aria-controls="packing">持ち物</button>
+  </div>
+</nav>
+
+<main><div class="wrap">
+
+<!-- 概要 -->
+<section id="overview" role="tabpanel" aria-labelledby="t-overview">
+  <div class="card key">
+    <div class="hd"><img class="ic" src="images/goal_tape.png" alt=""><h2>11人で42.195kmをつなぐ日</h2></div>
+    <p>1周およそ2.1kmの公園コースを、タスキをつないで20周。制限時間は4時間です。走り終わったら肉まつり、お風呂、打ち上げまでがセット！</p>
+    <dl class="terms">
+      <dt>日にち</dt><dd>2026年12月5日（土）　雨天決行</dd>
+      <dt>集合</dt><dd>8:30　競技場の<b>選手受付の前</b></dd>
+      <dt>スタート</dt><dd>10:00（42.195kmリレーマラソン）</dd>
+      <dt>ゴール</dt><dd>遅くとも14:00（制限4時間）</dd>
+      <dt>会場</dt><dd>千葉県立 柏の葉公園 総合競技場<br><span class="small">千葉県柏市柏の葉4-1</span></dd>
+    </dl>
+  </div>
+
+  <div class="card">
+    <div class="hd"><img class="ic" src="images/train1_red.png" alt=""><h3>行き方</h3></div>
+    <ul class="tidy">
+      <li><b>おすすめは駅から歩き。</b>つくばエクスプレス「柏の葉キャンパス」駅の西口から徒歩24分（2.4km）。ウォーミングアップだと思ってがんばろう</li>
+      <li>バスなら、駅の西口バスターミナルから「国立がん研究センター行き」に乗って「東大前」か「東大西」で降りる。土曜は時間が読みにくいので、かなり余裕をもって</li>
+      <li>車は駐車場が少なく混むので、できるだけ電車で。車の人は「ららぽーと柏の葉」の提携駐車場へ</li>
+      <li>開会式は8:00。見たい人は早めにどうぞ（集合は8:30で大丈夫）</li>
+    </ul>
+    <p><a href="https://maps.app.goo.gl/ndXbijCnAxK613va8">Googleマップで会場を開く</a></p>
+  </div>
+
+  <div class="card">
+    <div class="hd"><img class="ic" src="images/mezamashidokei.png" alt=""><h3>一日の流れ</h3></div>
+    <ol class="tl">
+      <li class="us"><b class="t">8:30</b><span><b>集合</b><small>選手受付の前。受付、着替え、準備運動</small></span></li>
+      <li class="us"><b class="t">10:00</b><span><b>スタート</b><small>20周をつなぐ</small></span></li>
+      <li class="us"><b class="t">14:00</b><span><b>ゴール → 肉まつりで乾杯</b><small>競技場のすぐ外</small></span></li>
+      <li class="us"><b class="t">15:00</b><span><b>電車でお風呂へ</b><small>駅まで歩いて、となりの駅まで</small></span></li>
+      <li class="us"><b class="t">18:00</b><span><b>打ち上げ</b><small>I.B TERRACE（流山おおたかの森）</small></span></li>
+    </ol>
+    <p class="small">くわしい時間は「当日」「アフター」のタブに。</p>
+  </div>
+</section>
+
+<!-- 走者 -->
+<section id="runners" role="tabpanel" aria-labelledby="t-runners" hidden>
+  <div class="card key">
+    <div class="hd"><img class="ic" src="images/sports_marathon_man.png" alt=""><h2>だれが何周走る？</h2></div>
+    <p class="lead">1人1〜3周。合計がちょうど20周になるように割り振っています。</p>
+    <div class="stats">
+      <div class="stat"><b id="s-laps">20</b><span>周</span></div>
+      <div class="stat"><b id="s-people">11</b><span>人</span></div>
+      <div class="stat"><b id="s-km">42.2</b><span>km</span></div>
+    </div>
+  </div>
+
+
+  <div class="card gacha" id="gacha">
+    <div class="hd"><img class="ic" src="images/sports_ekiden_man.png" alt=""><h3>走る順番ガチャ</h3></div>
+    <p class="lead">1〜3番は nk2・おぎ・まる、アンカーは あき で確定。残りの4〜10番は、自分の名前を選んでガチャで決めよう！</p>
+    <div id="g-stage"></div>
+    <ol class="order" id="g-order"></ol>
+    <div id="g-admin"></div>
+  </div>
+
+  <div class="card">
+    <div class="hd"><img class="ic" src="images/sports_marathon_woman.png" alt=""><h3>メンバーと周回数</h3></div>
+    <ol class="runners" id="list"></ol>
+    <p class="small">距離は1周2.11km（42.195km ÷ 20周）で計算した目安です。走る順番は上のガチャで決めます。自分の周回が終わったら、次の順番の人にタスキを渡します。</p>
+  </div>
+
+  <div class="card tint">
+    <div class="hd"><img class="ic" src="images/undoukai_relay_white.png" alt=""><h3>タスキ渡しのコツ</h3></div>
+    <ul class="tidy">
+      <li>自分の2つ前の走者が出たら、準備運動を始める</li>
+      <li>1つ前の走者が出たら、タスキゾーンの近くで待つ</li>
+      <li>周回数は各チームで数える方式。走っていない人でカウント係を回そう</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 当日 -->
+<section id="day" role="tabpanel" aria-labelledby="t-day" hidden>
+  <div class="card">
+    <div class="hd"><img class="ic" src="images/sports_marathon_kyuusui.png" alt=""><h2>大会のタイムスケジュール</h2></div>
+    <p class="lead">時刻が黄色のところが、わたしたちの出番。</p>
+    <ol class="tl">
+      <li><b class="t">7:20</b><span>ランナー受付開始<small>9:00まで</small></span></li>
+      <li><b class="t">8:00</b><span>開会式</span></li>
+      <li><b class="t">8:15</b><span>ウォーミングアップ</span></li>
+      <li class="us"><b class="t">8:30</b><span><b>集合</b><small>9:00までに受付をすませる</small></span></li>
+      <li><b class="t">8:40</b><span>親子マラソン（小学5・6年生の部）</span></li>
+      <li><b class="t">9:00</b><span>親子マラソン（小学3・4年生の部）</span></li>
+      <li><b class="t">9:20</b><span>親子マラソン（小学1・2年生の部）</span></li>
+      <li class="us"><b class="t">10:00</b><span><b>42.195kmリレーマラソン スタート</b><small>ハーフリレーも同時スタート</small></span></li>
+      <li><b class="t">10:30</b><span>ちびっこラン</span></li>
+      <li><b class="t">13:00</b><span>ハーフリレー競技終了</span></li>
+      <li class="us"><b class="t">14:00</b><span><b>制限時間（4時間）</b><small>ここまでに20周を走りきる</small></span></li>
+    </ol>
+    <p class="small">大会から届いた案内のとおりです。</p>
+  </div>
+
+  <div class="card">
+    <div class="hd"><img class="ic" src="images/undoukai_relay_white.png" alt=""><h3>大会からのお願い</h3></div>
+    <ul class="tidy">
+      <li><b>9:00までに受付</b>で、ゼッケンとタスキを受け取る。受付は競技場のそば</li>
+      <li>タスキかゼッケンに<b>記録計測用のタグ</b>がついている。競技が終わるまで絶対に外さない</li>
+      <li>計測チップはレース後に回収。走らなかった場合も必ず返す（返さないと実費がかかることがある）</li>
+      <li>雨でも開催。中止の場合は、当日の朝6時までに大会の公式サイトでお知らせ</li>
+    </ul>
+    <p><a href="https://kashiwa-marathon.com/">大会の公式サイトを開く</a></p>
+  </div>
+
+  <div class="card tint">
+    <div class="hd"><img class="ic" src="images/junbiundou_shinkyaku.png" alt=""><h3>ペースの目安</h3></div>
+    <p>4時間で20周なので、1周あたり平均12分。1kmに直すと5分40秒くらいのペースです。待っている間に体が冷えるので、出番の前に軽く動いておこう。</p>
+  </div>
+
+  <div class="card">
+    <div class="hd"><img class="ic" src="images/manga_niku.png" alt=""><h3>肉まつり（同時開催）</h3></div>
+    <p>競技場のすぐ外で、からあげ、ステーキ、ハンバーガー、もつ煮込み、餃子、ケバブなどのお店が並びます。ドリンクもあり。</p>
+    <ul class="tidy">
+      <li>出番まで時間がある人は、待ち時間に食べ歩きできます</li>
+      <li>終わりぎわは売り切れが出やすいので、気になるものは早めに</li>
+    </ul>
+    <p class="small"><span class="pill tbd">時間は確認中</span>　去年は9:00〜16:00でした。</p>
+  </div>
+</section>
+
+<!-- 記録 -->
+<section id="record" role="tabpanel" aria-labelledby="t-record" hidden>
+  <div class="card key" id="r-status" aria-live="polite"></div>
+  <div class="card rec" id="r-panel" hidden></div>
+  <div class="card" id="r-pace" hidden></div>
+  <div class="card" id="r-laps" hidden></div>
+  <div class="card" id="r-people" hidden></div>
+  <div class="card tint">
+    <div class="syncline">
+      <span class="small" id="r-sync">読み込み中…</span>
+      <span class="row">
+        <button class="btn sm" type="button" id="r-reload">更新</button>
+        <button class="btn sm main" type="button" id="r-copy">LINE用にコピー</button>
+      </span>
+    </div>
+    <textarea class="out" id="r-out" readonly hidden aria-label="途中経過のテキスト"></textarea>
+    <span class="msg" id="r-msg" role="status"></span>
+  </div>
+  <div class="card">
+    <div class="hd"><img class="ic" src="images/mezamashidokei.png" alt=""><h3>記録係になる</h3></div>
+    <p class="small">走っていない人が記録係。タスキが渡った瞬間にボタンを押すと、みんなの画面に反映されます（反映まで数十秒かかることがあります）。2人が同じ周を押しても、早いほうだけが残ります。</p>
+    <div class="row"><button class="btn" type="button" id="r-mode">記録係モードにする</button></div>
+  </div>
+</section>
+
+<!-- アフター -->
+<section id="after" role="tabpanel" aria-labelledby="t-after" hidden>
+  <div class="card key">
+    <div class="hd"><img class="ic" src="images/hanami_boys.png" alt=""><h2>走ったあとのお楽しみ</h2></div>
+    <ol class="tl">
+      <li class="us"><b class="t">14:10</b><span><b>肉まつりで乾杯</b><small>50分くらい、軽く食べる</small></span></li>
+      <li class="us"><b class="t">15:00</b><span><b>会場を出発</b><small>柏の葉キャンパス駅まで歩く（20〜25分）</small></span></li>
+      <li class="us"><b class="t">15:35</b><span><b>つくばエクスプレスで1駅</b><small>流山おおたかの森駅へ</small></span></li>
+      <li class="us"><b class="t">15:45</b><span><b>お風呂</b><small>90分。着替えもここで。17:40ごろには出る</small></span></li>
+      <li class="us"><b class="t">17:50</b><span><b>お店へ歩く</b><small>お風呂から5〜7分。駅をはさんだ反対側</small></span></li>
+      <li class="us"><b class="t">18:00</b><span><b>打ち上げ</b><small>I.B TERRACE。「祝完走」プレートをお願い中</small></span></li>
+    </ol>
+    <p class="small"><span class="pill tbd">仮</span>　電車の時刻はあとで更新します。タクシーもバスも使わない計画です。</p>
+  </div>
+
+  <div class="card">
+    <div class="hd"><img class="ic" src="images/onsen_man.png" alt=""><h3>お風呂：スパメッツァおおたか 竜泉寺の湯</h3></div>
+    <dl class="terms">
+      <dt>場所</dt><dd>流山おおたかの森駅 西口から歩いて4分ほど</dd>
+      <dt>料金</dt><dd>土日祝は3時間コース 1,280円</dd>
+      <dt>営業</dt><dd>6:00〜深夜2:00</dd>
+    </dl>
+    <ul class="tidy">
+      <li>着替えとタオルを忘れずに</li>
+      <li>人気のお風呂なので、土曜の夕方は混むかも</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="hd"><img class="ic" src="images/beer_kanpai.png" alt=""><h3>打ち上げ</h3></div>
+    <dl class="terms">
+      <dt>時間</dt><dd>18:00〜（予約済み・11名）</dd>
+      <dt>お店</dt><dd>ハワイアンダイニング I.B TERRACE<br><small>おおたかの森S・C FLAPS 4階。流山おおたかの森駅から2〜3分、お風呂から5〜7分</small></dd>
+      <dt>電話</dt><dd><a href="tel:0471386112">04-7138-6112</a></dd>
+      <dt>お祝い</dt><dd>「祝完走」のデザートプレートをお願いしています</dd>
+      <dt>帰り</dt><dd>つくばエクスプレスと東武アーバンパークラインが使えます</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 持ち物 -->
+<section id="packing" role="tabpanel" aria-labelledby="t-packing" hidden>
+  <div class="card">
+    <div class="hd"><img class="ic" src="images/rucksack_backpack.png" alt=""><h2>持ち物チェック</h2></div>
+    <label class="check"><input type="checkbox" id="c1"><span>走れる服とランニングシューズ</span></label>
+    <label class="check"><input type="checkbox" id="c2"><span>待ち時間用の上着（12月の屋外。出番までがとにかく寒い）</span></label>
+    <label class="check"><input type="checkbox" id="c3"><span>飲みもの</span></label>
+    <label class="check"><input type="checkbox" id="c4"><span>汗ふきタオル</span></label>
+    <label class="check"><input type="checkbox" id="c5"><span>お風呂セット（着替え、タオル）</span></label>
+    <label class="check"><input type="checkbox" id="c6"><span>レジャーシート（待機場所に敷く用。あると便利）</span></label>
+    <label class="check"><input type="checkbox" id="c7"><span>お金と交通系ICカード（肉まつり、電車、お風呂、打ち上げ）</span></label>
+    <label class="check"><input type="checkbox" id="c8"><span>モバイルバッテリー</span></label>
+    <p class="small">チェックはこの端末だけに保存されます。</p>
+  </div>
+
+  <div class="card tint">
+    <div class="hd"><img class="ic" src="images/saifu_gamaguchi.png" alt=""><h3>お金の目安</h3></div>
+    <dl class="terms">
+      <dt>参加費</dt><dd>1人4,028円（参加料3,800円＋手数料228円。nk2が立て替え済み）</dd>
+      <dt>お風呂</dt><dd>1,280円</dd>
+      <dt>打ち上げ</dt><dd><span class="pill tbd">決まったらお知らせ</span></dd>
+    </dl>
+  </div>
+
+  <div class="card warn">
+    <div class="hd"><img class="ic" src="images/iryou_kusuribako2.png" alt=""><h3>体調が悪いときは</h3></div>
+    <p>無理せず早めに連絡を。走れない人が出たら、ほかの人が代わりに走って20周をそろえます。</p>
+  </div>
+</section>
+
+<p class="small" style="text-align:center;margin-top:22px">イラスト：<a href="https://www.irasutoya.com/">いらすとや</a></p>
+</div></main>
+
+<script>
+(function(){
+/* ===== ここを書き換えると走者タブが変わります ===== */
+var LAP_KM = 2.11;      /* 1周の距離（42.195km ÷ 20周） */
+var GOAL_LAPS = 20;
+var RUNNERS = [
+  {name:'まる', laps:1},
+  {name:'おぎ', laps:1},
+  {name:'あき', laps:2},
+  {name:'とびらあけたろう', laps:1, note:'走れない場合は代走（代走者は調整中）'},
+  {name:'ゆかんこ', laps:2},
+  {name:'ひー', laps:3},
+  {name:'ジャン', laps:3},
+  {name:'ゆうすけ', laps:2},
+  {name:'すしえ', laps:2},
+  {name:'りょこす', laps:1},
+  {name:'nk2', laps:2}
+];
+/* ================================================ */
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var total=0;RUNNERS.forEach(function(r){total+=r.laps;});
+document.getElementById('s-laps').textContent=total;
+document.getElementById('s-people').textContent=RUNNERS.length;
+document.getElementById('s-km').textContent=(total*LAP_KM).toFixed(1);
+document.getElementById('list').innerHTML=RUNNERS.map(function(r){
+  var pips='';for(var k=0;k<r.laps;k++)pips+='<i></i>';
+  return '<li><span class="who"><b>'+esc(r.name)+'</b>'+(r.note?'<small>'+esc(r.note)+'</small>':'')+'</span>'
+    +'<span class="laps"><span class="pips" aria-hidden="true">'+pips+'</span><b>'+r.laps+'</b>周<small>'+(r.laps*LAP_KM).toFixed(2)+' km</small></span></li>';
+}).join('');
+/* ================= 記録（ラップ） =================
+   書く：Googleフォームに裏で送信（config.js の form）。中身は JSON 1列
+   読む：スプレッドシートの「記録」タブを gviz で読む（A送信時刻 B種類 C ID D内容）
+   種類：start（号砲）／lap（n周目が終わった）／next（いま走っている人を変更）／fix（終わった周の走者を直す）／cancel（取り消し）
+   同じ周を2台が押したら、時刻が早いほうだけを使う */
+(function(){
+var CFG=window.KRM_CONFIG||null, Q=new URLSearchParams(location.search), DEMO=Q.has('demo');
+var SHEET='記録', LIMIT_MS=4*3600*1000, POLL_MS=15000, RESEND_MS=45000;
+var NAMES=RUNNERS.map(function(r){return r.name;});
+var PLAN={};RUNNERS.forEach(function(r){PLAN[r.name]=r.laps;});
+var KEY=DEMO?'krm-demo-':'krm-rec-';
+function sget(k){try{return JSON.parse(localStorage.getItem(KEY+k)||'null');}catch(e){return null;}}
+function sset(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function nonce(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+var DEV=sget('dev');if(!DEV){DEV=nonce();sset('dev',DEV);}
+var recMode=!!sget('mode')||Q.has('rec');if(Q.has('rec'))sset('mode',true);
+
+var remote=[], local=sget('local')||[], lastOk=0, loadErr='', ui={ask:null,confirm:null,fixLap:null,chOpen:false};
+var visible=false, pollTimer=null;
+
+/* ---------- 時刻の表示 ---------- */
+function p2(n){return (n<10?'0':'')+n;}
+function clock(t){var d=new Date(t);return d.getHours()+':'+p2(d.getMinutes());}
+function clockS(t){var d=new Date(t);return d.getHours()+':'+p2(d.getMinutes())+':'+p2(d.getSeconds());}
+function dur(ms){if(ms==null||!isFinite(ms))return '–';var neg=ms<0;ms=Math.abs(Math.round(ms/1000));var h=Math.floor(ms/3600),m=Math.floor(ms%3600/60),s=ms%60;
+  return (neg?'-':'')+(h?h+':'+p2(m):m)+':'+p2(s);}
+function durJ(ms){var m=Math.round(Math.abs(ms)/60000);var h=Math.floor(m/60);return (h?h+'時間':'')+(m%60)+'分';}
+
+/* ---------- シートとのやりとり ---------- */
+function parseCSV(t){var rows=[],row=[],f='',q=false;
+  for(var i=0;i<t.length;i++){var c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}
+    else if(c==='"')q=true;else if(c===','){row.push(f);f='';}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f='';}
+    else f+=c;}
+  if(f!==''||row.length){row.push(f);rows.push(row);}return rows;}
+function clean(e){ /* 他人の書いた値は信用しない：形をそろえる */
+  if(!e||typeof e!=='object')return null;
+  var k=String(e.kind||'');if(['start','lap','next','fix','cancel','gacha','gacha-reset'].indexOf(k)<0)return null;
+  var id=String(e.id||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40);if(!id)return null;
+  var o={id:id,kind:k,t:+e.t||0,n:Math.round(+e.n||0),by:String(e.by||'').slice(0,30),next:String(e.next||'').slice(0,30),
+    target:String(e.target||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40),dev:String(e.dev||'').slice(0,20),seq:+e.seq||0,r:Math.min(Math.max(+e.r||0,0),0.999999)};
+  if((k==='start'||k==='lap')&&!(o.t>0))return null;
+  return o;}
+function readSheet(){
+  var u='https://docs.google.com/spreadsheets/d/'+encodeURIComponent(CFG.sheetId)+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent(SHEET)+'&_='+Date.now();
+  return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
+    .then(function(t){if(/^\s*</.test(t))throw new Error('シートを読めません（共有設定を確認）');
+      return parseCSV(t).slice(1).map(function(r,i){var j;try{j=JSON.parse(r[3]);}catch(e){return null;}
+        if(!j)return null;j.kind=r[1];j.id=r[2];j.seq=i+1;return clean(j);}).filter(Boolean);});}
+function post(ev){
+  if(DEMO||!CFG)return Promise.resolve();
+  var body=new URLSearchParams(),en=CFG.form.entries,o={};
+  ['t','n','by','next','target','dev','r'].forEach(function(k){if(ev[k])o[k]=ev[k];});
+  body.append(en.kind,ev.kind);body.append(en.id,ev.id);body.append(en.body,JSON.stringify(o));
+  return fetch(CFG.form.action,{method:'POST',mode:'no-cors',body:body});}
+
+/* ---------- 送る（届くまで端末に残して、見えなければ送り直す） ---------- */
+function send(ev){
+  ev.id=nonce();ev.dev=DEV;ev.seq=1e13+Date.now();ev.sent=Date.now();
+  local.push(ev);sset('local',local);
+  post(ev).catch(function(){ev.sent=0;sset('local',local);});
+  render();return ev;}
+function resend(){
+  if(DEMO||!CFG)return;
+  var seen={};remote.forEach(function(e){seen[e.id]=1;});
+  local=local.filter(function(e){return !seen[e.id];});
+  local.forEach(function(e){if(Date.now()-(e.sent||0)>RESEND_MS){e.sent=Date.now();post(e).catch(function(){e.sent=0;});}});
+  sset('local',local);}
+
+/* ---------- 記録から今の状態を組み立てる ---------- */
+function state(){
+  var all={};remote.forEach(function(e){all[e.id]=e;});local.forEach(function(e){if(!all[e.id])all[e.id]=e;});
+  var evs=Object.keys(all).map(function(k){return all[k];}).sort(function(a,b){return a.seq-b.seq;});
+  var off={};evs.forEach(function(e){if(e.kind==='cancel'&&e.target)off[e.target]=1;});
+  var live=evs.filter(function(e){return e.kind!=='cancel'&&!off[e.id];});
+  var G=gachaOf(live);if(G.full){NAMES.length=0;G.order.forEach(function(nm){NAMES.push(nm);});}
+  var start=null,laps={},fixes={};
+  live.forEach(function(e){
+    if(e.kind==='start')start=e;
+    else if(e.kind==='lap'&&e.n>=1&&e.n<=GOAL_LAPS){if(!laps[e.n]||e.t<laps[e.n].t)laps[e.n]=e;}
+    else if(e.kind==='fix'&&e.target)fixes[e.target]=e.by;});
+  var maxN=0;Object.keys(laps).forEach(function(k){maxN=Math.max(maxN,+k);});
+  var list=[],bestMs=Infinity;
+  for(var n=1;n<=maxN;n++){var e=laps[n]||null,pt=n===1?(start&&start.t):(laps[n-1]&&laps[n-1].t);
+    var by=e?(fixes[e.id]||e.by):'',ms=(e&&pt)?e.t-pt:null;
+    if(ms!=null&&ms>0&&ms<bestMs)bestMs=ms;
+    list.push({n:n,ev:e,by:by,t:e?e.t:null,ms:ms});}
+  var curN=Math.min(maxN+1,GOAL_LAPS+1),runner='';
+  if(maxN>0&&laps[maxN])runner=laps[maxN].next;else if(start)runner=start.next;
+  live.forEach(function(e){if(e.kind==='next'&&e.n===curN)runner=e.next;});
+  var done={};list.forEach(function(l){if(l.by)done[l.by]=(done[l.by]||0)+1;});
+  var last=maxN&&laps[maxN]?laps[maxN].t:(start?start.t:null);
+  return {start:start,list:list,maxN:maxN,curN:curN,runner:runner,done:done,last:last,finished:!!laps[GOAL_LAPS],bestMs:bestMs,lastLap:maxN&&laps[maxN]?laps[maxN]:null,gacha:G};}
+
+/* ---------- 走順ガチャ ----------
+   1〜3番と11番は確定。残り7人が4〜10番をガチャで引く。
+   引いた記録には乱数 r だけを残し、「シートに届いた順」に、その時点で空いている番号から r で選ぶ。
+   だれが見ても同じ結果になり、同時に引いても番号がかぶらない */
+var FIXED={'nk2':1,'おぎ':2,'まる':3,'あき':11};
+var SLOTS=RUNNERS.length, POOL=NAMES.filter(function(nm){return !FIXED[nm];});
+function gachaOf(live){
+  var resetSeq=-1;live.forEach(function(e){if(e.kind==='gacha-reset'&&e.seq>resetSeq)resetSeq=e.seq;});
+  var bySlot={},byName={},evOf={};
+  Object.keys(FIXED).forEach(function(nm){bySlot[FIXED[nm]]=nm;byName[nm]=FIXED[nm];});
+  live.forEach(function(e){
+    if(e.kind!=='gacha'||e.seq<resetSeq||POOL.indexOf(e.by)<0||byName[e.by])return;
+    var free=[];for(var i=1;i<=SLOTS;i++)if(!bySlot[i])free.push(i);
+    if(!free.length)return;
+    var sl=free[Math.min(Math.floor(e.r*free.length),free.length-1)];
+    bySlot[sl]=e.by;byName[e.by]=sl;evOf[e.by]=e;});
+  var order=[],full=true;for(var i=1;i<=SLOTS;i++){if(bySlot[i])order.push(bySlot[i]);else full=false;}
+  return {bySlot:bySlot,byName:byName,evOf:evOf,full:full,order:order};}
+function lapRange(G,slot){var c=0;for(var i=1;i<slot;i++){var nm=G.bySlot[i];if(!nm)return '';c+=PLAN[nm]||0;}
+  var me=G.bySlot[slot],L=PLAN[me]||0;return L>1?(c+1)+'〜'+(c+L)+'周目':(c+1)+'周目';}
+var gui={me:sget('me')||'',phase:'',slot:0,resetAsk:false}, gBusy=false, rollTimer=null;
+var MACHINE='<svg class="gm" viewBox="0 0 150 170" aria-hidden="true">'+
+  '<rect x="30" y="86" width="90" height="76" rx="12" fill="#FF6B6B" stroke="#1D2B53" stroke-width="4"/>'+
+  '<circle cx="75" cy="56" r="46" fill="#DDF3FF" stroke="#1D2B53" stroke-width="4"/>'+
+  '<g class="balls" stroke="#1D2B53" stroke-width="3"><circle cx="55" cy="70" r="11" fill="#FFD23F"/><circle cx="80" cy="76" r="11" fill="#3DDC97"/>'+
+  '<circle cx="100" cy="62" r="11" fill="#FF6B6B"/><circle cx="66" cy="48" r="11" fill="#fff"/><circle cx="90" cy="40" r="11" fill="#FFD23F"/><circle cx="52" cy="30" r="10" fill="#3DDC97"/></g>'+
+  '<g class="handle"><circle cx="75" cy="118" r="15" fill="#FFD23F" stroke="#1D2B53" stroke-width="4"/><rect x="71" y="104" width="8" height="28" rx="3" fill="#1D2B53"/></g>'+
+  '<rect x="58" y="140" width="34" height="18" rx="6" fill="#1D2B53"/>'+
+  '<g class="cap"><circle cx="75" cy="150" r="9" fill="#FFD23F" stroke="#1D2B53" stroke-width="3"/><path d="M66 150h18" stroke="#1D2B53" stroke-width="3"/></g></svg>';
+function renderGacha(S){
+  if(!$('gacha'))return;
+  S=S||state();var G=S.gacha,box=$('gacha'),h='';
+  box.className='card gacha'+(gui.phase==='spin'?' spin':'')+(gui.phase==='spin'||gui.phase==='open'?' drop':'');
+  if(!CFG&&!DEMO){
+    h=MACHINE+'<p class="g-who">ガチャは準備中です。もうすぐ回せるようになります。</p><p class="g-who small"><a href="?demo#runners">見本で回してみる</a></p>';
+  }else if(gui.phase==='spin'){
+    h=MACHINE+'<div class="g-roll" id="g-roll">？</div><p class="g-who">'+esc(gui.me)+'さんの番号は……</p>';
+  }else if(gui.phase==='open'){
+    var sl=G.byName[gui.me]||gui.slot;
+    h='<div class="g-res"><span class="num">'+sl+'番目！</span><p>'+esc(gui.me)+'さんは '+sl+'番目に走ります'+(lapRange(G,sl)?'（'+lapRange(G,sl)+'）':'')+'</p></div>'+
+      '<button class="btn" type="button" data-g="close">とじる</button>';
+  }else{
+    var left=POOL.filter(function(nm){return !G.byName[nm];});
+    if(!left.length){h=MACHINE+'<p class="g-who"><b>全員の順番が決まりました！</b></p>';}
+    else{
+      var mineDone=gui.me&&G.byName[gui.me];
+      h=MACHINE+'<p class="g-who">自分の名前をえらんでね（残り'+left.length+'人）</p><div class="chips">'+POOL.map(function(nm){
+        var d=!!G.byName[nm];return '<button type="button" class="chip" data-g="me" data-n="'+esc(nm)+'" aria-pressed="'+(nm===gui.me?'true':'false')+'"'+(d?' disabled':'')+'>'+esc(nm)+(d?'<small>'+G.byName[nm]+'番</small>':'')+'</button>';}).join('')+'</div>'+
+        '<button class="g-go" type="button" data-g="draw"'+(!gui.me||mineDone||gBusy?' disabled':'')+'>'+(mineDone?'もう引いたよ（'+G.byName[gui.me]+'番）':'ガチャを回す！')+'</button>';}
+  }
+  $('g-stage').innerHTML=h;
+  var o='';for(var i=1;i<=SLOTS;i++){var nm=G.bySlot[i];
+    o+='<li class="'+(nm?'':'q ')+(nm&&nm===gui.me?'mine':'')+'"><span class="no">'+i+'</span><span class="nm">'+(nm?esc(nm):'？？？')+
+      (nm?'<small>'+(PLAN[nm]||0)+'周'+(lapRange(G,i)?'・'+lapRange(G,i):'')+'</small>':'')+'</span>'+
+      (FIXED[nm]?'<span class="tag fix">'+(i===SLOTS?'アンカー':'確定')+'</span>':'')+
+      (recMode&&nm&&G.evOf[nm]?'<button class="btn sm danger" type="button" data-g="undo" data-n="'+esc(nm)+'">取消</button>':'')+'</li>';}
+  $('g-order').innerHTML=o;
+  var a='';
+  if(recMode&&(CFG||DEMO)){
+    a=gui.resetAsk?'<div class="ask"><p>ガチャの結果を全部消して、最初からやり直しますか？</p><div class="row"><button class="btn danger" type="button" data-g="resetyes">やり直す</button><button class="btn" type="button" data-g="resetno">やめる</button></div></div>'
+      :'<p class="small">記録係モード：まちがえて引いた人は「取消」で戻せます。 <button class="btn sm" type="button" data-g="reset">ガチャを全部やり直す</button></p>';}
+  $('g-admin').innerHTML=a;}
+function gDraw(){
+  if(gBusy||!gui.me)return;gBusy=true;gui.phase='spin';renderGacha();
+  var free=[],S0=state();for(var i=1;i<=SLOTS;i++)if(!S0.gacha.bySlot[i])free.push(i);
+  rollTimer=setInterval(function(){var el=$('g-roll');if(el)el.textContent=free[Math.floor(Math.random()*free.length)];},90);
+  var fresh=function(){return (CFG&&!DEMO)?readSheet().then(function(evs){remote=evs;lastOk=Date.now();resend();}).catch(function(){}):Promise.resolve();};
+  var wait=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
+  fresh().then(function(){
+    var G=state().gacha;if(G.byName[gui.me])return;
+    var a=new Uint32Array(1);(window.crypto||window.msCrypto).getRandomValues(a);
+    send({kind:'gacha',by:gui.me,t:Date.now(),r:a[0]/4294967296});
+    return wait(2200).then(fresh);
+  }).then(function(){return wait(500);}).then(function(){
+    clearInterval(rollTimer);gBusy=false;gui.phase='open';gui.slot=state().gacha.byName[gui.me]||0;renderGacha();});}
+$('gacha').addEventListener('click',function(e){
+  var b=e.target.closest('[data-g]');if(!b||b.disabled)return;var a=b.getAttribute('data-g'),nm=b.getAttribute('data-n');
+  if(a==='me'){gui.me=nm;sset('me',nm);}
+  else if(a==='draw')return gDraw();
+  else if(a==='close')gui.phase='';
+  else if(a==='undo'){var ev=state().gacha.evOf[nm];if(ev)send({kind:'cancel',target:ev.id});}
+  else if(a==='reset')gui.resetAsk=true;
+  else if(a==='resetno')gui.resetAsk=false;
+  else if(a==='resetyes'){gui.resetAsk=false;send({kind:'gacha-reset',t:Date.now()});}
+  renderGacha();});
+
+/* 次に走りそうな人：今の人の予定周回が残っていれば続投、なければ名簿の順で残りがある人 */
+function suggest(S,justRan){
+  var d={};Object.keys(S.done).forEach(function(k){d[k]=S.done[k];});
+  if(justRan)d[justRan]=(d[justRan]||0)+1;
+  if(justRan&&(d[justRan]||0)<(PLAN[justRan]||0))return justRan;
+  var i0=Math.max(0,NAMES.indexOf(justRan));
+  for(var k=1;k<=NAMES.length;k++){var nm=NAMES[(i0+k)%NAMES.length];if((d[nm]||0)<(PLAN[nm]||0))return nm;}
+  return NAMES[(i0+1)%NAMES.length];}
+
+/* ---------- 画面 ---------- */
+function chipsHtml(sel,act,S){return '<div class="chips">'+NAMES.map(function(nm){
+  var d=S?(S.done[nm]||0):0;
+  return '<button type="button" class="chip" data-act="'+act+'" data-n="'+esc(nm)+'" aria-pressed="'+(nm===sel?'true':'false')+'">'+esc(nm)+(S?'<small>'+d+'/'+(PLAN[nm]||0)+'</small>':'')+'</button>';}).join('')+'</div>';}
+function head(img,title,tag){return '<div class="hd"><img class="ic" src="images/'+img+'.png" alt=""><'+(tag||'h3')+'>'+title+'</'+(tag||'h3')+'></div>';}
+
+function render(){
+  if(!$('record'))return;
+  var S=state(),now=Date.now(),h='';
+  if(gui.phase!=='spin')renderGacha(S);
+  /* 状況 */
+  if(!CFG&&!DEMO){
+    $('r-status').innerHTML=head('goal_tape','ラップ記録','h2')+
+      '<p>記録の準備中です。当日はここに、いま何周目か、だれが走っているか、1周ごとのタイムがみんなの画面に出ます。</p>'+
+      '<p><a href="?demo#record">見本のデータで動きを見る</a></p>';
+    ['r-panel','r-pace','r-laps','r-people'].forEach(function(x){$(x).hidden=true;});
+    $('r-sync').textContent='';$('r-mode').disabled=true;return;}
+  if(!S.start){
+    h=head('goal_tape','スタート前','h2')+'<p>10:00に号砲。記録係がスタートを押すと、ここで周回とタイムが見られるようになります。</p>';
+  }else if(S.finished){
+    var gt=S.list[GOAL_LAPS-1].t;
+    h='<div class="now"><div class="small">ゴール！</div><div class="big">'+dur(gt-S.start.t)+'</div>'+
+      '<div class="who">'+GOAL_LAPS+'周 '+(GOAL_LAPS*LAP_KM).toFixed(1)+'km 完走</div><div class="small">ゴール時刻 '+clockS(gt)+'</div></div>';
+  }else{
+    h='<div class="now"><div class="small">いま</div><div class="big">'+S.curN+'<small> / '+GOAL_LAPS+'周目</small></div>'+
+      '<div class="who">走っているのは <b>'+(S.runner?esc(S.runner):'？')+'</b></div>'+
+      '<div class="small">この周の経過</div><div class="clock" id="r-tick">'+dur(now-S.last)+'</div>'+
+      '<div class="small">スタートから '+dur(now-S.start.t)+'（'+clock(S.start.t)+'スタート）</div></div>';
+  }
+  if(S.start)h+='<div class="bar" aria-hidden="true"><i style="width:'+Math.round(Math.min(S.maxN,GOAL_LAPS)/GOAL_LAPS*100)+'%"></i></div>';
+  if(DEMO)h+='<p class="small">見本データです。本番の記録ではありません。 <button class="btn sm" type="button" data-act="demoreset">見本を最初に戻す</button></p>';
+  $('r-status').innerHTML=h;
+
+  /* 記録係の操作 */
+  var P=$('r-panel');P.hidden=!recMode;
+  if(recMode){
+    var x=head('undoukai_relay_white','記録係');
+    if(ui.dbl){
+      x+='<div class="ask"><p>'+S.lastLap.n+'周目を記録してから1分たっていません。本当に'+S.curN+'周目も終わりましたか？</p><div class="row">'+
+        '<button class="btn main" type="button" data-act="lap2">'+S.curN+'周目も記録する</button><button class="btn" type="button" data-act="lapno">押しまちがい</button></div></div>';
+    }else if(ui.confirm){
+      x+='<div class="ask"><p>'+esc(ui.confirm.text)+'</p><div class="row">'+
+        '<button class="btn danger" type="button" data-act="yes">取り消す</button><button class="btn" type="button" data-act="no">やめる</button></div></div>';
+    }else if(!S.start){
+      x+='<p class="lead">1周目を走る人</p>'+chipsHtml(ui.first||NAMES[0],'first',null)+
+        '<button class="go start" type="button" data-act="start">スタート！<small>号砲と同時に押す</small></button>';
+      var ten=new Date();ten.setHours(10,0,0,0);
+      if(now>ten.getTime()&&now-ten.getTime()<3*3600*1000)x+='<button class="btn sm" type="button" data-act="start10">押しそびれた → 10:00ちょうどでスタートにする</button>';
+    }else if(S.finished){
+      x+='<p>完走しました。おつかれさま！</p>';
+    }else{
+      x+='<button class="go" type="button" data-act="lap">'+S.curN+'周目 おわり！<small>'+(S.runner?esc(S.runner)+'さんが通過・タスキを渡したら押す':'通過したら押す')+'</small></button>';
+      if(ui.ask){
+        x+='<div class="ask"><p>'+ui.ask.n+'周目を記録しました（'+clockS(ui.ask.t)+'）。次を走るのは？</p>'+chipsHtml(ui.ask.next,'next',S)+
+          '<div class="row"><button class="btn main sm" type="button" data-act="ok">これでOK</button></div></div>';
+      }else{
+        x+='<details data-k="ch"'+(ui.chOpen?' open':'')+'><summary class="small">走っている人がちがうとき</summary>'+chipsHtml(S.runner,'change',S)+'</details>';
+      }
+      if(S.lastLap)x+='<div class="row"><button class="btn sm danger" type="button" data-act="undo">'+S.lastLap.n+'周目の記録を取り消す</button></div>';
+    }
+    if(local.length&&!DEMO)x+='<p class="small">送信待ち '+local.length+'件（電波が戻ったら自動で送り直します）</p>';
+    P.innerHTML=x;
+  }
+
+  /* ペース */
+  var A=$('r-pace');A.hidden=!(S.start&&S.maxN>0);
+  if(!A.hidden){
+    var avg=(S.last-S.start.t)/S.maxN,limit=S.start.t+LIMIT_MS,y,note='';
+    if(S.finished){var tt=S.list[GOAL_LAPS-1].t;
+      y='<div><b>'+dur(avg)+'</b><span>平均ラップ</span></div><div><b>'+dur(S.bestMs)+'</b><span>最速ラップ</span></div>'+
+        '<div class="'+(tt<=limit?'ok':'ng')+'"><b>'+(tt<=limit?'セーフ':'オーバー')+'</b><span>制限 '+clock(limit)+'</span></div>';
+    }else{
+      var proj=S.start.t+avg*GOAL_LAPS,margin=limit-proj,left=GOAL_LAPS-S.maxN;
+      y='<div><b>'+dur(avg)+'</b><span>平均ラップ</span></div><div><b>'+clock(proj)+'</b><span>ゴール予想</span></div>'+
+        '<div class="'+(margin>=0?'ok':'ng')+'"><b>'+(margin>=0?'あと'+durJ(margin):durJ(margin)+'超')+'</b><span>制限 '+clock(limit)+' まで</span></div>';
+      note='<p class="small">残り'+left+'周を制限内に走るには、1周あたり'+dur((limit-S.last)/left)+'以内。</p>';
+    }
+    A.innerHTML=head('sports_marathon_kyuusui','ペース')+'<div class="pace">'+y+'</div>'+note;
+  }
+
+  /* 周ごとの記録（新しい順） */
+  var L=$('r-laps');L.hidden=!(S.maxN>0);
+  if(!L.hidden){
+    var rows=S.list.slice().reverse().map(function(l){
+      var nm=l.by?esc(l.by):'？';
+      if(recMode&&l.ev)nm='<button type="button" data-act="fixlap" data-n="'+l.n+'">'+nm+'</button>';
+      return '<tr'+(l.ms!=null&&l.ms===S.bestMs?' class="best"':'')+'><td class="n">'+l.n+'</td><td>'+nm+'</td><td class="r">'+(l.ms!=null?dur(l.ms):'–')+'</td><td class="r">'+(l.t?clock(l.t):'記録なし')+'</td></tr>';}).join('');
+    var fx='';
+    if(recMode&&ui.fixLap)fx='<div class="ask"><p>'+ui.fixLap+'周目を走ったのは？</p>'+chipsHtml((S.list[ui.fixLap-1]||{}).by,'fix',null)+
+      '<div class="row"><button class="btn sm" type="button" data-act="fixno">やめる</button></div></div>';
+    L.innerHTML=head('sports_ekiden_man','1周ごとのタイム')+fx+
+      '<div class="scroll"><table class="tbl"><thead><tr><th>周</th><th>走った人</th><th class="r">ラップ</th><th class="r">通過</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+      '<p class="small">黄色は最速ラップ。'+(recMode?'名前を押すと、走った人を直せます。':'')+'</p>';
+  }
+
+  /* 人ごと */
+  var M=$('r-people');M.hidden=!(S.maxN>0);
+  if(!M.hidden){
+    var per={};S.list.forEach(function(l){if(!l.by||l.ms==null)return;var p=per[l.by]||(per[l.by]={n:0,sum:0,best:Infinity});p.n++;p.sum+=l.ms;if(l.ms<p.best)p.best=l.ms;});
+    var r2=NAMES.concat(Object.keys(per).filter(function(k){return NAMES.indexOf(k)<0;})).map(function(nm){
+      var p=per[nm],d=S.done[nm]||0;
+      return '<tr><td>'+esc(nm)+'</td><td class="r">'+d+' / '+(PLAN[nm]||0)+'</td><td class="r">'+(p?dur(p.sum/p.n):'–')+'</td><td class="r">'+(p?dur(p.best):'–')+'</td></tr>';}).join('');
+    M.innerHTML=head('sports_marathon_woman','ひとりずつ')+
+      '<div class="scroll"><table class="tbl"><thead><tr><th>名前</th><th class="r">周</th><th class="r">平均</th><th class="r">ベスト</th></tr></thead><tbody>'+r2+'</tbody></table></div>';
+  }
+
+  $('r-sync').textContent=DEMO?'見本データ（この端末だけ）':loadErr?'読み込めませんでした：'+loadErr+'（電波を確認して「更新」）':lastOk?'最終更新 '+clockS(lastOk)+'（15秒ごとに自動更新）':'読み込み中…';
+  $('r-mode').textContent=recMode?'記録係モードをやめる':'記録係モードにする';
+}
+
+/* 毎秒：この周の経過だけ書きかえる */
+setInterval(function(){if(!visible)return;var el=$('r-tick');if(!el)return;var S=state();if(S.last&&!S.finished)el.textContent=dur(Date.now()-S.last);},1000);
+
+/* ---------- 操作 ---------- */
+$('record').addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]');if(!b)return;var a=b.getAttribute('data-act'),nm=b.getAttribute('data-n'),S=state();
+  if(a==='demoreset'){try{localStorage.removeItem(KEY+'local');}catch(err){}location.reload();return;}
+  if(a==='first'){ui.first=nm;render();return;}
+  if(a==='start'||a==='start10'){var t=Date.now();if(a==='start10'){var d=new Date();d.setHours(10,0,0,0);t=d.getTime();}
+    send({kind:'start',t:t,next:ui.first||NAMES[0]});return;}
+  if(a==='lap'||a==='lap2'){var t2=Date.now(),by=S.runner,nx=suggest(S,by);
+    if(a==='lap'&&S.lastLap&&t2-S.lastLap.t<60000){ui.dbl={t:t2};ui.ask=null;render();return;}
+    if(a==='lap2'&&ui.dbl)t2=ui.dbl.t;ui.dbl=null;
+    ui.ask={n:S.curN,t:t2,next:nx};send({kind:'lap',t:t2,n:S.curN,by:by,next:nx});return;}
+  if(a==='lapno'){ui.dbl=null;render();return;}
+  if(a==='next'&&ui.ask){if(nm!==ui.ask.next){ui.ask.next=nm;send({kind:'next',n:ui.ask.n+1,next:nm});}else render();return;}
+  if(a==='ok'){ui.ask=null;render();return;}
+  if(a==='change'){if(nm!==S.runner)send({kind:'next',n:S.curN,next:nm});return;}
+  if(a==='undo'&&S.lastLap){ui.confirm={text:S.lastLap.n+'周目（'+clockS(S.lastLap.t)+'）の記録を取り消しますか？',target:S.lastLap.id};ui.ask=null;render();return;}
+  if(a==='yes'&&ui.confirm){var tg=ui.confirm.target;ui.confirm=null;send({kind:'cancel',target:tg});return;}
+  if(a==='no'){ui.confirm=null;render();return;}
+  if(a==='fixlap'){ui.fixLap=+nm;render();return;}
+  if(a==='fix'&&ui.fixLap){var l=S.list[ui.fixLap-1];ui.fixLap=null;if(l&&l.ev&&nm!==l.by)send({kind:'fix',target:l.ev.id,by:nm});else render();return;}
+  if(a==='fixno'){ui.fixLap=null;render();return;}
+});
+$('record').addEventListener('toggle',function(e){if(e.target.getAttribute&&e.target.getAttribute('data-k')==='ch')ui.chOpen=e.target.open;},true);
+$('r-mode').addEventListener('click',function(){recMode=!recMode;sset('mode',recMode);ui={ask:null,confirm:null,fixLap:null,chOpen:false,dbl:null};render();});
+$('r-reload').addEventListener('click',function(){poll();});
+$('r-copy').addEventListener('click',function(){
+  var S=state(),L=['【KASHIWAリレー '+(S.finished?'結果':'途中経過')+' '+clock(Date.now())+'】'];
+  if(!S.start)L.push('まだスタートしていません');
+  else{
+    if(S.finished)L.push('完走！ '+dur(S.list[GOAL_LAPS-1].t-S.start.t));
+    else L.push(S.curN+'/'+GOAL_LAPS+'周目 いま：'+(S.runner||'？'));
+    if(S.maxN){var avg=(S.last-S.start.t)/S.maxN;L.push('平均ラップ '+dur(avg)+(S.finished?'':' → ゴール予想 '+clock(S.start.t+avg*GOAL_LAPS)));}
+    S.list.forEach(function(l){L.push(l.n+'周 '+(l.by||'？')+' '+(l.ms!=null?dur(l.ms):'–'));});
+  }
+  L.push('#みんなでリレーマラソンチャレンジ2026');
+  var t=L.join('\n'),o=$('r-out'),m=$('r-msg');o.value=t;
+  function manual(){o.hidden=false;o.select();m.textContent='下の枠から手動でコピーしてください';}
+  try{navigator.clipboard.writeText(t).then(function(){m.textContent='コピーしました';o.hidden=true;},manual);}catch(err){manual();}
+});
+
+/* ---------- 読み込み ---------- */
+var busy=false;
+function poll(){
+  if(DEMO||!CFG){render();return;}
+  if(busy)return;busy=true;
+  readSheet().then(function(evs){remote=evs;lastOk=Date.now();loadErr='';resend();})
+    .catch(function(err){loadErr=String(err&&err.message||err);})
+    .then(function(){busy=false;render();});}
+function schedule(){clearInterval(pollTimer);pollTimer=null;
+  if(visible&&!document.hidden&&CFG&&!DEMO)pollTimer=setInterval(poll,POLL_MS);}
+window.KRM_onTab=function(id){visible=(id==='record'||id==='runners');if(visible)poll();schedule();};
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&visible)poll();schedule();});
+
+/* ---------- 見本データ（?demo） ---------- */
+if(DEMO&&!sget('local')){
+  var t0=Date.now()-(8*11.5+4)*60000,ev=[],tt=t0,order=['まる','おぎ','あき','あき','とびらあけたろう','ゆかんこ','ゆかんこ','ひー'],sq=1;
+  ev.push({id:'d0',kind:'start',t:t0,next:'まる',seq:sq++});
+  order.forEach(function(nm,i){tt+=(10.2+Math.random()*3)*60000;ev.push({id:'d'+(i+1),kind:'lap',t:Math.round(tt),n:i+1,by:nm,next:order[i+1]||'ひー',seq:sq++});});
+  local=ev;sset('local',local);
+}
+render();
+})();
+
+/* tabs */
+var ids=['overview','runners','day','record','after','packing'];
+function show(id,scroll){if(ids.indexOf(id)<0)id='overview';
+  ids.forEach(function(x){document.getElementById(x).hidden=(x!==id);document.getElementById('t-'+x).setAttribute('aria-selected',x===id?'true':'false');});
+  if(window.KRM_onTab)window.KRM_onTab(id);
+  if(scroll)window.scrollTo({top:document.querySelector('.tabs').offsetTop,behavior:'auto'});
+  try{localStorage.setItem('krm-tab',id);}catch(e){}}
+ids.forEach(function(x){document.getElementById('t-'+x).addEventListener('click',function(){show(x,true);try{history.replaceState(null,'','#'+x);}catch(e){}});});
+function fromHash(){var h=(location.hash||'').replace('#','');return ids.indexOf(h)>=0?h:null;}
+var first=fromHash();
+if(!first){try{first=localStorage.getItem('krm-tab');}catch(e){}}
+show(first||'overview',false);
+window.addEventListener('hashchange',function(){var h=fromHash();if(h)show(h,false);});
+
+/* packing */
+document.querySelectorAll('#packing input').forEach(function(i){
+  try{i.checked=localStorage.getItem('krm-'+i.id)==='1';}catch(e){}
+  i.addEventListener('change',function(){try{localStorage.setItem('krm-'+i.id,i.checked?'1':'0');}catch(e){}});
+});
+})();
+</script>
+</body>
+</html>
