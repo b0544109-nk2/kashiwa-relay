@@ -205,6 +205,21 @@ dl.terms dd{margin:0;font-weight:700}
 .order li .tag{font-size:11px;font-weight:900;border:2px solid var(--ink);border-radius:99px;padding:0 8px}
 .order li .tag.fix{background:var(--mint);color:#1D2B53}
 @media (prefers-reduced-motion:reduce){.gacha *{animation:none!important}.gm .cap{opacity:1}}
+/* ガチャ：決まった／まだの色分け */
+.order li.ok{background:var(--mint);color:#1D2B53;border-color:#1D2B53}
+.order li.ok .lapn small{color:#1D2B53}
+.order li.fx{background:#C9EEFF;color:#1D2B53;border-color:#1D2B53}
+.order li.fx .lapn small{color:#1D2B53}
+.order li.q{background:transparent;border-style:dashed;border-color:var(--mute)}
+.order li.mine{background:var(--sun)}
+.order li .tag{background:#fff;color:#1D2B53;border-color:#1D2B53}
+#gacha .chip.done{background:var(--mint);color:#1D2B53;opacity:1;cursor:default}
+#gacha .chip.done small{color:#1D2B53}
+#gacha .chip.done::before{content:"✓ "}
+.g-legend{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;font-size:12px;font-weight:900;margin:12px 0 0}
+.g-legend span{display:inline-flex;align-items:center;gap:5px}
+.g-legend i{width:14px;height:14px;border-radius:4px;border:2px solid #1D2B53;display:inline-block}
+.g-legend .l1 i{background:#C9EEFF}.g-legend .l2 i{background:var(--mint)}.g-legend .l3 i{background:var(--sun)}.g-legend .l4 i{background:transparent;border:2px dashed var(--mute)}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
 .chip{appearance:none;font:inherit;font-weight:900;font-size:14px;min-height:42px;padding:0 13px;border-radius:99px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--sun);color:#1D2B53}
@@ -312,6 +327,7 @@ dl.terms dd{margin:0;font-weight:700}
     <div class="hd"><img class="ic" src="images/sports_ekiden_man.png" alt=""><h3>走る順番ガチャ</h3></div>
     <p class="lead">1〜4周目は nk2（2周）・おぎ・まる で確定。ほかの人は、自分の名前を選んでガチャを回そう！アンカーなどは、ガチャのあとで調整します。あとで入れ替えられるよっ！</p><p class="small">2周以上の人は、回す前に「まとめて走る」か「分けて走る」かを選べます。分けると、間をあけて別々の周回になります。</p>
     <div id="g-stage"></div>
+    <div class="g-legend" id="g-legend"></div>
     <ol class="order" id="g-order"></ol>
     <div id="g-admin"></div>
   </div>
@@ -689,7 +705,7 @@ function renderGacha(S){
       var mine=gui.me&&G.evOf[gui.me],L=PLAN[gui.me]||0;
       h=MACHINE+'<p class="g-who">① 自分の名前をえらんでね（残り'+left.length+'人）</p><div class="chips">'+POOL.map(function(nm){
         var d=!!G.evOf[nm];
-        return '<button type="button" class="chip" data-g="me" data-n="'+esc(nm)+'" aria-pressed="'+(nm===gui.me?'true':'false')+'"'+(d?' disabled':'')+'>'+esc(nm)+
+        return '<button type="button" class="chip'+(d?' done':'')+'" data-g="me" data-n="'+esc(nm)+'" aria-pressed="'+(nm===gui.me?'true':'false')+'"'+(d?' disabled':'')+'>'+esc(nm)+
           '<small>'+(d?lapsText(G.byName[nm]).replace(/周目/g,'')+'周':(PLAN[nm]||0)+'周')+'</small></button>';}).join('')+'</div>';
       if(gui.me&&!mine&&L>=2){var opts='';
         for(var k=1;k<=L;k++)opts+='<button type="button" class="chip" data-g="k" data-k="'+k+'" aria-pressed="'+(myK()===k?'true':'false')+'">'+(k===1?'まとめて'+L+'周':'分ける（'+piecesOf(L,k).join('周＋')+'周）')+'</button>';
@@ -699,10 +715,12 @@ function renderGacha(S){
   $('g-stage').innerHTML=h;
   var o='',adm=recMode&&(CFG||DEMO);
   for(var i=1;i<=GOAL_LAPS;i++){var nm=G.byLap[i],fx=i<=FIXED_LAPS.length;
-    o+='<li class="'+(nm?'':'q ')+(nm&&nm===gui.me?'mine':'')+'"><span class="lapn">'+i+'周目<small>'+(i===GOAL_LAPS?'42.2':(i*LAP_KM).toFixed(1))+'km</small></span><span class="nm">'+(nm?esc(nm):'？？？')+'</span>'+
+    o+='<li class="'+(!nm?'q':(nm===gui.me?'mine':(fx?'fx':'ok')))+'"><span class="lapn">'+i+'周目<small>'+(i===GOAL_LAPS?'42.2':(i*LAP_KM).toFixed(1))+'km</small></span><span class="nm">'+(nm?esc(nm):'？？？')+'</span>'+
       (fx?'<span class="tag fix">確定</span>':'')+(i===GOAL_LAPS?'<span class="tag">アンカー</span>':'')+
       (adm?'<button class="btn sm'+(gui.swapA===i?' main':'')+'" type="button" data-g="swap" data-s="'+i+'">'+(gui.swapA===i?'どこと？':'入替')+'</button>':'')+'</li>';}
+  var nDone=0;for(var j=1;j<=GOAL_LAPS;j++)if(G.byLap[j])nDone++;
   $('g-order').innerHTML=o;
+  $('g-legend').innerHTML='<span class="l1"><i></i>確定</span><span class="l2"><i></i>ガチャで決定</span>'+(gui.me?'<span class="l3"><i></i>'+esc(gui.me)+'さん</span>':'')+'<span class="l4"><i></i>まだ（'+(GOAL_LAPS-nDone)+'周）</span>';
   var a='';
   if(adm){
     var undo=POOL.filter(function(nm){return G.evOf[nm];});
