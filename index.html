@@ -194,6 +194,10 @@ dl.terms dd{margin:0;font-weight:700}
 .order{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
 .order li{display:flex;align-items:center;gap:10px;border:2.5px solid var(--ink);border-radius:14px;padding:6px 10px;background:var(--paper)}
 .order li .lapn{flex:none;width:74px;font-family:var(--disp);font-size:15px;line-height:1.1}
+.order li .nm{min-width:0}
+.order li .nm small{white-space:nowrap}
+.order li .tag,.order li .btn{white-space:nowrap;flex:none}
+.order li.ok .nm small,.order li.fx .nm small,.order li.mine .nm small{color:#1D2B53}
 .order li .lapn small{display:block;font-family:inherit;font-size:11px;font-weight:700;color:var(--mute)}
 .order li.mine .lapn small{color:#1D2B53}
 .order{gap:4px}.order li{padding:5px 10px}
@@ -328,6 +332,7 @@ dl.terms dd{margin:0;font-weight:700}
     <p class="lead">1〜4周目は nk2（2周）・おぎ・まる で確定。ほかの人は、自分の名前を選んでガチャを回そう！アンカーなどは、ガチャのあとで調整します。あとで入れ替えられるよっ！</p><p class="small">2周以上の人は、回す前に「まとめて走る」か「分けて走る」かを選べます。分けると、間をあけて別々の周回になります。</p>
     <div id="g-stage"></div>
     <div class="g-legend" id="g-legend"></div>
+    <p class="small" style="text-align:center;margin:6px 0 0">「制限目安」＝4時間ちょうどでゴールするペース（1周12分）で、その周を走り終えていたい時刻</p>
     <ol class="order" id="g-order"></ol>
     <div id="g-admin"></div>
   </div>
@@ -673,6 +678,7 @@ function gachaOf(live){
   var byName={},full=true,plan=[],order=[];
   for(var i=1;i<=GOAL_LAPS;i++){var nm=byLap[i];if(!nm){full=false;continue;}plan.push(nm);if(order.indexOf(nm)<0)order.push(nm);(byName[nm]=byName[nm]||[]).push(i);}
   return {byLap:byLap,byName:byName,evOf:evOf,kOf:kOf,full:full,order:order,plan:full?plan:[],locked:drawn>0};}
+function dueAt(n){var m=10*60+Math.round(240*n/GOAL_LAPS);return Math.floor(m/60)+':'+(m%60<10?'0':'')+(m%60);} /* 10:00スタート・4時間で20周＝1周12分 */
 function lapsText(ls){ /* [5,6,11] → 5〜6周目と11周目 */
   var g=[],cur=null;(ls||[]).forEach(function(n){if(cur&&n===cur[1]+1)cur[1]=n;else{cur=[n,n];g.push(cur);}});
   return g.map(function(x){return x[0]===x[1]?x[0]+'周目':x[0]+'〜'+x[1]+'周目';}).join('と');}
@@ -715,7 +721,7 @@ function renderGacha(S){
   $('g-stage').innerHTML=h;
   var o='',adm=recMode&&(CFG||DEMO);
   for(var i=1;i<=GOAL_LAPS;i++){var nm=G.byLap[i],fx=i<=FIXED_LAPS.length;
-    o+='<li class="'+(!nm?'q':(nm===gui.me?'mine':(fx?'fx':'ok')))+'"><span class="lapn">'+i+'周目<small>'+(i===GOAL_LAPS?'42.2':(i*LAP_KM).toFixed(1))+'km</small></span><span class="nm">'+(nm?esc(nm):'？？？')+'</span>'+
+    o+='<li class="'+(!nm?'q':(nm===gui.me?'mine':(fx?'fx':'ok')))+'"><span class="lapn">'+i+'周目<small>'+(i===GOAL_LAPS?'42.2':(i*LAP_KM).toFixed(1))+'km</small></span><span class="nm">'+(nm?esc(nm):'？？？')+'<small>制限目安 '+dueAt(i)+'</small></span>'+
       (fx?'<span class="tag fix">確定</span>':'')+(i===GOAL_LAPS?'<span class="tag">アンカー</span>':'')+
       (adm?'<button class="btn sm'+(gui.swapA===i?' main':'')+'" type="button" data-g="swap" data-s="'+i+'">'+(gui.swapA===i?'どこと？':'入替')+'</button>':'')+'</li>';}
   var nDone=0;for(var j=1;j<=GOAL_LAPS;j++)if(G.byLap[j])nDone++;
