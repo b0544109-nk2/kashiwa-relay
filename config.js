@@ -1,2 +1,1 @@
-/* setup.gs の出力をここに入れる。null のあいだ、記録タブは「準備中」と見本（?demo）だけになる */
-window.KRM_CONFIG = null;
+window.KRM_CONFIG = {"sheetId":"1dxueMzw14Ggl-Xgp6Fw1_s_lEhQCUJoYoItCPeretz8","base":"https://b0544109-nk2.github.io/kashiwa-relay/","form":{"action":"https://docs.google.com/forms/d/e/1FAIpQLSeiXPq5LzroKOXNAZQWB4j7L_eOmeYNb7zJKp1wvjTB5YRQOQ/formResponse","entries":{"kind":"entry.400988269","id":"entry.1210451546","body":"entry.1498358632"}}};

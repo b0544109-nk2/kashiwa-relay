@@ -182,7 +182,10 @@ dl.terms dd{margin:0;font-weight:700}
 .g-go:disabled{opacity:.45;cursor:default}
 .order{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
 .order li{display:flex;align-items:center;gap:10px;border:2.5px solid var(--ink);border-radius:14px;padding:6px 10px;background:var(--paper)}
-.order li .no{flex:none}
+.order li .lapn{flex:none;width:74px;font-family:var(--disp);font-size:15px;line-height:1.1}
+.order li .lapn small{display:block;font-family:inherit;font-size:11px;font-weight:700;color:var(--mute)}
+.order li.mine .lapn small{color:#1D2B53}
+.order{gap:4px}.order li{padding:5px 10px}
 .order li .nm{flex:1;font-weight:900}
 .order li .nm small{display:block;font-weight:700;color:var(--mute);font-size:12px}
 .order li.q .nm{color:var(--mute)}
@@ -296,7 +299,7 @@ dl.terms dd{margin:0;font-weight:700}
 
   <div class="card gacha" id="gacha">
     <div class="hd"><img class="ic" src="images/sports_ekiden_man.png" alt=""><h3>走る順番ガチャ</h3></div>
-    <p class="lead">1〜3番は nk2・おぎ・まる で確定。ほかの人は、自分の名前を選んでガチャを回そう！アンカーなどは、ガチャのあとで調整します。</p><p class="small">2周以上の人は「枠」を分けられます（例：1周ずつ2回に分けて走る）。分けた人は枠の数だけ番号が出ます。</p>
+    <p class="lead">1〜4周目は nk2（2周）・おぎ・まる で確定。ほかの人は、自分の名前を選んでガチャを回そう！アンカーなどは、ガチャのあとで調整します。</p><p class="small">2周以上の人は、回す前に「まとめて走る」か「分けて走る」かを選べます。分けると、間をあけて別々の周回になります。</p>
     <div id="g-stage"></div>
     <ol class="order" id="g-order"></ol>
     <div id="g-admin"></div>
@@ -590,44 +593,63 @@ function state(){
   return {start:start,list:list,maxN:maxN,curN:curN,runner:runner,done:done,last:last,finished:!!laps[GOAL_LAPS],bestMs:bestMs,lastLap:maxN&&laps[maxN]?laps[maxN]:null,gacha:G};}
 
 /* ---------- 走順ガチャ ----------
-   1〜3番（nk2・おぎ・まる）は確定。ほかの人は全員ガチャ。
-   「枠」＝続けて走るひとかたまり。2周以上の人は枠を分けられる（例：あき 1周×2枠）。
-   引いた記録には乱数 r だけを残し、シートに届いた順に、空いている枠番号から選ぶ（分割した人は、自分の枠どうしが隣にならないように選ぶ）。
-   だれが見ても同じ結果になり、同時に引いても番号がかぶらない。
-   ガチャのあと、記録係モードで枠の入れ替え（swap）ができる */
-var FIXED={'nk2':1,'おぎ':2,'まる':3};
+   周回（1〜20周目）に人を割り当てる。1〜4周目は nk2・nk2・おぎ・まる で確定。
+   2周以上の人は、ガチャを回すときに「まとめて走る／分けて走る」を自分で選ぶ（n＝分ける数）。
+   引いた記録には乱数 r と n だけを残し、シートに届いた順に、空いている周回から選ぶ。
+   このとき「まだ引いていない人が、まとめて走ることになっても必ず入る」置き方だけを選ぶので、最後に入れなくなる人は出ない。
+   分けた人は、自分の周回どうしが続かないように置く（無理なときだけ続く）。
+   だれが見ても同じ結果になり、同時に引いてもかぶらない。
+   ガチャのあと、記録係モードで2つの周回の走者を入れ替えられる（swap） */
+var FIXED_LAPS=['nk2','nk2','おぎ','まる'];
+var FIXED={};FIXED_LAPS.forEach(function(nm){FIXED[nm]=1;});
 var POOL=NAMES.filter(function(nm){return !FIXED[nm];});
+var DEF_SPLIT={};RUNNERS.forEach(function(r){DEF_SPLIT[r.name]=r.split||1;});
 function rng(seed){var a=(seed*4294967296)>>>0||1;return function(){a=(a+0x6D2B79F5)>>>0;var t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
 function piecesOf(L,k){var out=[],b=Math.floor(L/k),x=L%k;for(var i=0;i<k;i++)out.push(b+(i<x?1:0));return out;}
+function segsOf(byLap){var out=[],c=0;for(var i=1;i<=GOAL_LAPS;i++){if(!byLap[i])c++;else if(c){out.push(c);c=0;}}if(c)out.push(c);return out;}
+function packable(segs,items){ /* 空き区間に items（長さ）をぴったり詰められるか */
+  items=items.slice().sort(function(a,b){return b-a;});var memo={};
+  function go(i,cap){if(i===items.length)return true;
+    var key=i+'|'+cap.slice().sort().join(',');if(key in memo)return memo[key];
+    var tried={},ok=false;
+    for(var j=0;j<cap.length&&!ok;j++){if(cap[j]<items[i]||tried[cap[j]])continue;tried[cap[j]]=1;
+      cap[j]-=items[i];ok=go(i+1,cap);cap[j]+=items[i];}
+    return memo[key]=ok;}
+  return go(0,segs.slice());}
 function gachaOf(live){
   var resetSeq=-1;live.forEach(function(e){if(e.kind==='gacha-reset'&&e.seq>resetSeq)resetSeq=e.seq;});
-  var split={};RUNNERS.forEach(function(r){split[r.name]=Math.min(Math.max(r.split||1,1),r.laps);});
-  live.forEach(function(e){if(e.kind==='split'&&POOL.indexOf(e.by)>=0&&e.n>=1&&e.n<=(PLAN[e.by]||1))split[e.by]=e.n;});
-  var pieces={},SLOTS=0;NAMES.forEach(function(nm){pieces[nm]=FIXED[nm]?[PLAN[nm]]:piecesOf(PLAN[nm]||1,split[nm]||1);SLOTS+=pieces[nm].length;});
-  var bySlot={},byName={},evOf={},drawn=0;
-  Object.keys(FIXED).forEach(function(nm){bySlot[FIXED[nm]]={name:nm,i:0};byName[nm]=[FIXED[nm]];});
-  live.forEach(function(e){
-    if(e.kind!=='gacha'||e.seq<resetSeq||POOL.indexOf(e.by)<0||byName[e.by])return;
-    drawn++;var R=rng(e.r),mine=[];
-    for(var i=0;i<pieces[e.by].length;i++){
-      var free=[];for(var s=1;s<=SLOTS;s++)if(!bySlot[s])free.push(s);
-      if(!free.length)break;
-      var far=free.filter(function(s){return mine.every(function(m){return Math.abs(m-s)>1;});});
-      var c=far.length?far:free,sl=c[Math.min(Math.floor(R()*c.length),c.length-1)];
-      bySlot[sl]={name:e.by,i:i};mine.push(sl);}
-    byName[e.by]=mine;evOf[e.by]=e;});
+  var byLap={},evOf={},kOf={},drawn=0;
+  FIXED_LAPS.forEach(function(nm,i){byLap[i+1]=nm;});
+  var gs=live.filter(function(e){return e.kind==='gacha'&&e.seq>=resetSeq&&POOL.indexOf(e.by)>=0;});
+  gs=gs.filter(function(e){if(evOf[e.by])return false;evOf[e.by]=e;return true;});
+  gs.forEach(function(e,gi){
+    drawn++;var L=PLAN[e.by]||1,k=Math.min(Math.max(e.n||1,1),L);kOf[e.by]=k;
+    var R=rng(e.r),mine=[],pcs=piecesOf(L,k);
+    var later={};gs.slice(gi+1).forEach(function(x){later[x.by]=1;});
+    var others=POOL.filter(function(nm){return nm!==e.by&&(!evOf[nm]||later[nm]);}).map(function(nm){return PLAN[nm]||1;});
+    pcs.forEach(function(p,pi){
+      var rest=pcs.slice(pi+1).concat(others),ok=[],near=[];
+      for(var st=1;st+p-1<=GOAL_LAPS;st++){
+        var free=true;for(var q=st;q<st+p;q++)if(byLap[q]){free=false;break;}
+        if(!free)continue;
+        for(q=st;q<st+p;q++)byLap[q]=e.by;
+        var fits=packable(segsOf(byLap),rest);
+        for(q=st;q<st+p;q++)delete byLap[q];
+        if(!fits)continue;
+        var adj=mine.indexOf(st-1)>=0||mine.indexOf(st+p)>=0;(adj?near:ok).push(st);}
+      var c=ok.length?ok:near;if(!c.length)return;
+      var st0=c[Math.min(Math.floor(R()*c.length),c.length-1)];
+      for(var q2=st0;q2<st0+p;q2++){byLap[q2]=e.by;mine.push(q2);}});});
   live.forEach(function(e){ /* 入れ替え */
-    if(e.kind!=='swap'||e.seq<resetSeq||!(e.n>=1&&e.n<=SLOTS&&e.m>=1&&e.m<=SLOTS))return;
-    var x=bySlot[e.n],y=bySlot[e.m];bySlot[e.n]=y;bySlot[e.m]=x;});
-  byName={};var full=true,order=[];
-  for(var s=1;s<=SLOTS;s++){var o=bySlot[s];if(!o){full=false;continue;}order.push(o.name);(byName[o.name]=byName[o.name]||[]).push(s);}
-  /* 各枠の周回数（同じ人の枠は、番号の若い順に pieces を当てる） */
-  var lapsAt={};Object.keys(byName).forEach(function(nm){byName[nm].forEach(function(s,i){lapsAt[s]=pieces[nm][i]||0;});});
-  var plan=[];if(full)for(var s=1;s<=SLOTS;s++)for(var k=0;k<lapsAt[s];k++)plan.push(bySlot[s].name);
-  return {bySlot:bySlot,byName:byName,evOf:evOf,full:full,order:order,SLOTS:SLOTS,split:split,pieces:pieces,lapsAt:lapsAt,plan:plan,locked:drawn>0};}
-function lapRange(G,slot){var c=0;for(var i=1;i<slot;i++){if(!G.bySlot[i])return '';c+=G.lapsAt[i]||0;}
-  var L=G.lapsAt[slot]||0;return L>1?(c+1)+'〜'+(c+L)+'周目':(c+1)+'周目';}
-var gui={me:sget('me')||'',phase:'',resetAsk:false,swapA:0}, gBusy=false, rollTimer=null;
+    if(e.kind!=='swap'||e.seq<resetSeq||!(e.n>=1&&e.n<=GOAL_LAPS&&e.m>=1&&e.m<=GOAL_LAPS))return;
+    var x=byLap[e.n],y=byLap[e.m];if(y)byLap[e.n]=y;else delete byLap[e.n];if(x)byLap[e.m]=x;else delete byLap[e.m];});
+  var byName={},full=true,plan=[],order=[];
+  for(var i=1;i<=GOAL_LAPS;i++){var nm=byLap[i];if(!nm){full=false;continue;}plan.push(nm);if(order.indexOf(nm)<0)order.push(nm);(byName[nm]=byName[nm]||[]).push(i);}
+  return {byLap:byLap,byName:byName,evOf:evOf,kOf:kOf,full:full,order:order,plan:full?plan:[],locked:drawn>0};}
+function lapsText(ls){ /* [5,6,11] → 5〜6周目と11周目 */
+  var g=[],cur=null;(ls||[]).forEach(function(n){if(cur&&n===cur[1]+1)cur[1]=n;else{cur=[n,n];g.push(cur);}});
+  return g.map(function(x){return x[0]===x[1]?x[0]+'周目':x[0]+'〜'+x[1]+'周目';}).join('と');}
+var gui={me:sget('me')||'',k:0,phase:'',resetAsk:false,swapA:0}, gBusy=false, rollTimer=null;
 var MACHINE='<svg class="gm" viewBox="0 0 150 170" aria-hidden="true">'+
   '<rect x="30" y="86" width="90" height="76" rx="12" fill="#FF6B6B" stroke="#1D2B53" stroke-width="4"/>'+
   '<circle cx="75" cy="56" r="46" fill="#DDF3FF" stroke="#1D2B53" stroke-width="4"/>'+
@@ -636,7 +658,7 @@ var MACHINE='<svg class="gm" viewBox="0 0 150 170" aria-hidden="true">'+
   '<g class="handle"><circle cx="75" cy="118" r="15" fill="#FFD23F" stroke="#1D2B53" stroke-width="4"/><rect x="71" y="104" width="8" height="28" rx="3" fill="#1D2B53"/></g>'+
   '<rect x="58" y="140" width="34" height="18" rx="6" fill="#1D2B53"/>'+
   '<g class="cap"><circle cx="75" cy="150" r="9" fill="#FFD23F" stroke="#1D2B53" stroke-width="3"/><path d="M66 150h18" stroke="#1D2B53" stroke-width="3"/></g></svg>';
-function splitLabel(G,nm){var p=G.pieces[nm]||[];return p.length>1?p.join('周＋')+'周に分割':'';}
+function myK(){var L=PLAN[gui.me]||1;return Math.min(Math.max(gui.k||DEF_SPLIT[gui.me]||1,1),L);}
 function renderGacha(S){
   if(!$('gacha'))return;
   S=S||state();var G=S.gacha,box=$('gacha'),h='';
@@ -644,63 +666,59 @@ function renderGacha(S){
   if(!CFG&&!DEMO){
     h=MACHINE+'<p class="g-who">ガチャは準備中です。もうすぐ回せるようになります。</p><p class="g-who small"><a href="?demo#runners">見本で回してみる</a></p>';
   }else if(gui.phase==='spin'){
-    h=MACHINE+'<div class="g-roll" id="g-roll">？</div><p class="g-who">'+esc(gui.me)+'さんの番号は……</p>';
+    h=MACHINE+'<div class="g-roll" id="g-roll">？</div><p class="g-who">'+esc(gui.me)+'さんが走るのは……</p>';
   }else if(gui.phase==='open'){
-    var sl=G.byName[gui.me]||[];
-    h='<div class="g-res"><span class="num">'+sl.join('・')+'番目！</span><p>'+esc(gui.me)+'さんは '+sl.map(function(x){return x+'番目'+(lapRange(G,x)?'（'+lapRange(G,x)+'）':'');}).join('と')+'に走ります</p></div>'+
+    var t=lapsText(G.byName[gui.me]);
+    h='<div class="g-res"><span class="num">'+t.replace(/周目/g,'')+'<small style="font-size:.45em">周目</small></span><p>'+esc(gui.me)+'さんは '+t+' を走ります！</p></div>'+
       '<button class="btn" type="button" data-g="close">とじる</button>';
   }else{
     var left=POOL.filter(function(nm){return !G.evOf[nm];});
     if(!left.length){h=MACHINE+'<p class="g-who"><b>全員の順番が決まりました！</b></p>';}
     else{
-      var mine=gui.me&&G.evOf[gui.me];
-      h=MACHINE+'<p class="g-who">自分の名前をえらんでね（残り'+left.length+'人）</p><div class="chips">'+POOL.map(function(nm){
-        var d=!!G.evOf[nm],k=(G.pieces[nm]||[]).length;
+      var mine=gui.me&&G.evOf[gui.me],L=PLAN[gui.me]||0;
+      h=MACHINE+'<p class="g-who">① 自分の名前をえらんでね（残り'+left.length+'人）</p><div class="chips">'+POOL.map(function(nm){
+        var d=!!G.evOf[nm];
         return '<button type="button" class="chip" data-g="me" data-n="'+esc(nm)+'" aria-pressed="'+(nm===gui.me?'true':'false')+'"'+(d?' disabled':'')+'>'+esc(nm)+
-          (d?'<small>'+(G.byName[nm]||[]).join('・')+'番</small>':(k>1?'<small>'+k+'枠</small>':''))+'</button>';}).join('')+'</div>'+
-        (gui.me&&!mine&&splitLabel(G,gui.me)?'<p class="g-who small">'+esc(gui.me)+'さんは'+splitLabel(G,gui.me)+'。枠の数だけ番号が出ます</p>':'')+
-        '<button class="g-go" type="button" data-g="draw"'+(!gui.me||mine||gBusy?' disabled':'')+'>'+(mine?'もう引いたよ（'+(G.byName[gui.me]||[]).join('・')+'番）':'ガチャを回す！')+'</button>';}
+          '<small>'+(d?lapsText(G.byName[nm]).replace(/周目/g,'')+'周':(PLAN[nm]||0)+'周')+'</small></button>';}).join('')+'</div>';
+      if(gui.me&&!mine&&L>=2){var opts='';
+        for(var k=1;k<=L;k++)opts+='<button type="button" class="chip" data-g="k" data-k="'+k+'" aria-pressed="'+(myK()===k?'true':'false')+'">'+(k===1?'まとめて'+L+'周':'分ける（'+piecesOf(L,k).join('周＋')+'周）')+'</button>';
+        h+='<p class="g-who">② 走り方をえらんでね</p><div class="chips" style="justify-content:center">'+opts+'</div>';}
+      h+='<button class="g-go" type="button" data-g="draw"'+(!gui.me||mine||gBusy?' disabled':'')+'>'+(mine?'もう引いたよ（'+lapsText(G.byName[gui.me])+'）':'ガチャを回す！')+'</button>';}
   }
   $('g-stage').innerHTML=h;
   var o='',adm=recMode&&(CFG||DEMO);
-  for(var i=1;i<=G.SLOTS;i++){var c=G.bySlot[i],nm=c&&c.name,k=nm?(G.byName[nm]||[]).length:0;
-    o+='<li class="'+(nm?'':'q ')+(nm&&nm===gui.me?'mine':'')+'"><span class="no">'+i+'</span><span class="nm">'+(nm?esc(nm):'？？？')+
-      (nm?'<small>'+(G.lapsAt[i]||0)+'周'+(lapRange(G,i)?'・'+lapRange(G,i):'')+(k>1?'・分割 '+((G.byName[nm]||[]).indexOf(i)+1)+'/'+k:'')+'</small>':'')+'</span>'+
-      (FIXED[nm]?'<span class="tag fix">確定</span>':'')+
-      (i===G.SLOTS?'<span class="tag">アンカー</span>':'')+
-      (adm?'<button class="btn sm'+(gui.swapA===i?' main':'')+'" type="button" data-g="swap" data-s="'+i+'">'+(gui.swapA===i?'←どこと？':'入替')+'</button>':'')+'</li>';}
+  for(var i=1;i<=GOAL_LAPS;i++){var nm=G.byLap[i],fx=i<=FIXED_LAPS.length;
+    o+='<li class="'+(nm?'':'q ')+(nm&&nm===gui.me?'mine':'')+'"><span class="lapn">'+i+'周目<small>'+(i===GOAL_LAPS?'42.2':(i*LAP_KM).toFixed(1))+'km</small></span><span class="nm">'+(nm?esc(nm):'？？？')+'</span>'+
+      (fx?'<span class="tag fix">確定</span>':'')+(i===GOAL_LAPS?'<span class="tag">アンカー</span>':'')+
+      (adm?'<button class="btn sm'+(gui.swapA===i?' main':'')+'" type="button" data-g="swap" data-s="'+i+'">'+(gui.swapA===i?'どこと？':'入替')+'</button>':'')+'</li>';}
   $('g-order').innerHTML=o;
   var a='';
   if(adm){
-    a='<div class="ask"><p><b>枠の分割</b>'+(G.locked?'（ガチャ開始後は変えられません。変えるなら全部やり直し）':'（ガチャを回す前に決める）')+'</p>'+
-      POOL.filter(function(nm){return (PLAN[nm]||0)>=2;}).map(function(nm){var L=PLAN[nm],opts='';
-        for(var k=1;k<=L;k++)opts+='<button type="button" class="chip" data-g="split" data-n="'+esc(nm)+'" data-k="'+k+'" aria-pressed="'+(G.split[nm]===k?'true':'false')+'"'+(G.locked?' disabled':'')+'>'+(k===1?'まとめて'+L+'周':piecesOf(L,k).join('＋'))+'</button>';
-        return '<p class="small" style="margin:8px 0 4px"><b>'+esc(nm)+'</b>（'+L+'周）</p><div class="chips">'+opts+'</div>';}).join('')+'</div>';
     var undo=POOL.filter(function(nm){return G.evOf[nm];});
     if(undo.length)a+='<p class="small">まちがえて引いた人を戻す：'+undo.map(function(nm){return '<button class="btn sm danger" type="button" data-g="undo" data-n="'+esc(nm)+'">'+esc(nm)+'</button>';}).join(' ')+'</p>';
     a+=gui.resetAsk?'<div class="ask"><p>ガチャの結果と入れ替えを全部消して、最初からやり直しますか？</p><div class="row"><button class="btn danger" type="button" data-g="resetyes">やり直す</button><button class="btn" type="button" data-g="resetno">やめる</button></div></div>'
-      :'<p class="small">記録係モード：「入替」を2つ押すと、その2枠が入れ替わります。 <button class="btn sm" type="button" data-g="reset">ガチャを全部やり直す</button></p>';}
+      :'<p class="small">記録係モード：「入替」を2つ押すと、その2つの周回の走者が入れ替わります。 <button class="btn sm" type="button" data-g="reset">ガチャを全部やり直す</button></p>';}
   $('g-admin').innerHTML=a;}
 function gDraw(){
-  if(gBusy||!gui.me)return;gBusy=true;gui.phase='spin';renderGacha();
-  var free=[],S0=state();for(var i=1;i<=S0.gacha.SLOTS;i++)if(!S0.gacha.bySlot[i])free.push(i);
-  rollTimer=setInterval(function(){var el=$('g-roll');if(el)el.textContent=free[Math.floor(Math.random()*free.length)];},90);
+  if(gBusy||!gui.me)return;gBusy=true;var k=myK();gui.phase='spin';renderGacha();
+  var free=[],S0=state();for(var i=1;i<=GOAL_LAPS;i++)if(!S0.gacha.byLap[i])free.push(i);
+  rollTimer=setInterval(function(){var el=$('g-roll');if(el)el.textContent=free[Math.floor(Math.random()*free.length)]+'周目';},90);
   var fresh=function(){return (CFG&&!DEMO)?readSheet().then(function(evs){remote=evs;lastOk=Date.now();resend();}).catch(function(){}):Promise.resolve();};
   var wait=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
   fresh().then(function(){
     if(state().gacha.evOf[gui.me])return;
     var a=new Uint32Array(1);(window.crypto||window.msCrypto).getRandomValues(a);
-    send({kind:'gacha',by:gui.me,t:Date.now(),r:a[0]/4294967296});
+    send({kind:'gacha',by:gui.me,n:k,t:Date.now(),r:a[0]/4294967296});
     return wait(2200).then(fresh);
   }).then(function(){return wait(500);}).then(function(){
     clearInterval(rollTimer);gBusy=false;gui.phase='open';renderGacha();});}
 $('gacha').addEventListener('click',function(e){
   var b=e.target.closest('[data-g]');if(!b||b.disabled)return;var a=b.getAttribute('data-g'),nm=b.getAttribute('data-n');
-  if(a==='me'){gui.me=nm;sset('me',nm);}
+  if(a==='me'){gui.me=nm;gui.k=0;sset('me',nm);}
+  else if(a==='k')gui.k=+b.getAttribute('data-k');
   else if(a==='draw')return gDraw();
   else if(a==='close')gui.phase='';
   else if(a==='undo'){var ev=state().gacha.evOf[nm];if(ev)send({kind:'cancel',target:ev.id});}
-  else if(a==='split')send({kind:'split',by:nm,n:+b.getAttribute('data-k'),t:Date.now()});
   else if(a==='swap'){var sl=+b.getAttribute('data-s');
     if(!gui.swapA)gui.swapA=sl;else if(gui.swapA===sl)gui.swapA=0;else{send({kind:'swap',n:gui.swapA,m:sl,t:Date.now()});gui.swapA=0;}}
   else if(a==='reset')gui.resetAsk=true;
