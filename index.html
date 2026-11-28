@@ -329,7 +329,7 @@ dl.terms dd{margin:0;font-weight:700}
 
   <div class="card gacha" id="gacha">
     <div class="hd"><img class="ic" src="images/sports_ekiden_man.png" alt=""><h3>走る順番ガチャ</h3></div>
-    <p class="lead">1〜4周目は nk2（2周）・おぎ・まる で確定。ほかの人は、自分の名前を選んでガチャを回そう！アンカーなどは、ガチャのあとで調整します。あとで入れ替えられるよっ！</p><p class="small">2周以上の人は、回す前に「まとめて走る」か「分けて走る」かを選べます。分けると、間をあけて別々の周回になります。</p>
+    <p class="lead">1〜2周目は おぎ・まる で確定。ほかの人は、自分の名前を選んでガチャを回そう！アンカーなどは、ガチャのあとで調整します。あとで入れ替えられるよっ！</p><p class="small">2周以上の人は、回す前に「まとめて走る」か「分けて走る」かを選べます。分けると、間をあけて別々の周回になります。</p>
     <div id="g-stage"></div>
     <div class="g-legend" id="g-legend"></div>
     <p class="small" style="text-align:center;margin:6px 0 0">「制限目安」＝4時間ちょうどでゴールするペース（1周12分）で、その周を走り終えていたい時刻</p>
@@ -625,14 +625,17 @@ function state(){
   return {start:start,list:list,maxN:maxN,curN:curN,runner:runner,done:done,last:last,finished:!!laps[GOAL_LAPS],bestMs:bestMs,lastLap:maxN&&laps[maxN]?laps[maxN]:null,gacha:G};}
 
 /* ---------- 走順ガチャ ----------
-   周回（1〜20周目）に人を割り当てる。1〜4周目は nk2・nk2・おぎ・まる で確定。
+   周回（1〜20周目）に人を割り当てる。1〜2周目は おぎ・まる で確定。
    2周以上の人は、ガチャを回すときに「まとめて走る／分けて走る」を自分で選ぶ（n＝分ける数）。
    引いた記録には乱数 r と n だけを残し、シートに届いた順に、空いている周回から選ぶ。
    このとき「まだ引いていない人が、まとめて走ることになっても必ず入る」置き方だけを選ぶので、最後に入れなくなる人は出ない。
    分けた人は、自分の周回どうしが続かないように置く（無理なときだけ続く）。
    だれが見ても同じ結果になり、同時に引いてもかぶらない。
-   ガチャのあと、記録係モードで2つの周回の走者を入れ替えられる（swap） */
-var FIXED_LAPS=['nk2','nk2','おぎ','まる'];
+   ガチャのあと、記録係モードで2つの周回の走者を入れ替えられる（swap）
+   11/28 12:10 に nk2 もガチャ組へ（1〜2周目＝おぎ・まる）。それより前に引いた人の結果は
+   旧ルール（1〜4周目＝nk2・nk2・おぎ・まる）で決めたまま残し、そのあと おぎ・まる を前に詰めて 3〜4周目を空ける */
+var FIXED_LAPS=['おぎ','まる'];
+var OLD_FIXED=['nk2','nk2','おぎ','まる'], CUT=1795835400000;
 var FIXED={};FIXED_LAPS.forEach(function(nm){FIXED[nm]=1;});
 var POOL=NAMES.filter(function(nm){return !FIXED[nm];});
 var DEF_SPLIT={};RUNNERS.forEach(function(r){DEF_SPLIT[r.name]=r.split||1;});
@@ -650,15 +653,22 @@ function packable(segs,items){ /* 空き区間に items（長さ）をぴった�
   return go(0,segs.slice());}
 function gachaOf(live){
   var resetSeq=-1;live.forEach(function(e){if(e.kind==='gacha-reset'&&e.seq>resetSeq)resetSeq=e.seq;});
-  var byLap={},evOf={},kOf={},drawn=0;
-  FIXED_LAPS.forEach(function(nm,i){byLap[i+1]=nm;});
+  var byLap={},evOf={},kOf={},drawn=0,resetT=0;
+  live.forEach(function(e){if(e.kind==='gacha-reset'&&e.seq===resetSeq)resetT=e.t||0;});
+  var old=resetT<CUT, pool=old?POOL.filter(function(nm){return OLD_FIXED.indexOf(nm)<0;}):POOL;
+  (old?OLD_FIXED:FIXED_LAPS).forEach(function(nm,i){byLap[i+1]=nm;});
+  function cutover(){ if(!old)return; old=false; pool=POOL;
+    for(var i=1;i<=OLD_FIXED.length;i++)delete byLap[i];
+    FIXED_LAPS.forEach(function(nm,i){byLap[i+1]=nm;});}
   var gs=live.filter(function(e){return e.kind==='gacha'&&e.seq>=resetSeq&&POOL.indexOf(e.by)>=0;});
   gs=gs.filter(function(e){if(evOf[e.by])return false;evOf[e.by]=e;return true;});
   gs.forEach(function(e,gi){
+    if(old&&((e.t||0)>=CUT||OLD_FIXED.indexOf(e.by)>=0))cutover();
+    if(pool.indexOf(e.by)<0){delete evOf[e.by];return;}
     drawn++;var L=PLAN[e.by]||1,k=Math.min(Math.max(e.n||1,1),L);kOf[e.by]=k;
     var R=rng(e.r),mine=[],pcs=piecesOf(L,k);
     var later={};gs.slice(gi+1).forEach(function(x){later[x.by]=1;});
-    var others=POOL.filter(function(nm){return nm!==e.by&&(!evOf[nm]||later[nm]);}).map(function(nm){return PLAN[nm]||1;});
+    var others=pool.filter(function(nm){return nm!==e.by&&(!evOf[nm]||later[nm]);}).map(function(nm){return PLAN[nm]||1;});
     pcs.forEach(function(p,pi){
       var rest=pcs.slice(pi+1).concat(others),ok=[],near=[];
       for(var st=1;st+p-1<=GOAL_LAPS;st++){
@@ -672,6 +682,7 @@ function gachaOf(live){
       var c=ok.length?ok:near;if(!c.length)return;
       var st0=c[Math.min(Math.floor(R()*c.length),c.length-1)];
       for(var q2=st0;q2<st0+p;q2++){byLap[q2]=e.by;mine.push(q2);}});});
+  cutover();
   live.forEach(function(e){ /* 入れ替え */
     if(e.kind!=='swap'||e.seq<resetSeq||!(e.n>=1&&e.n<=GOAL_LAPS&&e.m>=1&&e.m<=GOAL_LAPS))return;
     var x=byLap[e.n],y=byLap[e.m];if(y)byLap[e.n]=y;else delete byLap[e.n];if(x)byLap[e.m]=x;else delete byLap[e.m];});
