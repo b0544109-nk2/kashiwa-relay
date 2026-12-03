@@ -745,7 +745,7 @@ function renderGacha(S){
       (adm?'<button class="btn sm'+(gui.swapA===i?' main':'')+'" type="button" data-g="swap" data-s="'+i+'">'+(gui.swapA===i?'どこと？':'入替')+'</button>':'')+'</li>';}
   var nDone=0;for(var j=1;j<=GOAL_LAPS;j++)if(G.byLap[j])nDone++;
   $('g-order').innerHTML=o;
-  $('g-legend').innerHTML='<span class="l2"><i></i>決定</span>'+(gui.me?'<span class="l3"><i></i>'+esc(gui.me)+'さん</span>':'')+'<span class="l4"><i></i>まだ（'+(GOAL_LAPS-nDone)+'周）</span>';
+  $('g-legend').innerHTML='<span class="l2"><i></i>決定</span>'+(gui.me?'<span class="l3"><i></i>'+esc(gui.me)+'さん</span>':'')+(nDone<GOAL_LAPS?'<span class="l4"><i></i>まだ（'+(GOAL_LAPS-nDone)+'周）</span>':'');
   var a='';
   if(adm){
     var undo=POOL.filter(function(nm){return G.evOf[nm];});
