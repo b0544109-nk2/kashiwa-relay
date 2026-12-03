@@ -329,7 +329,7 @@ dl.terms dd{margin:0;font-weight:700}
 
   <div class="card gacha" id="gacha">
     <div class="hd"><img class="ic" src="images/sports_ekiden_man.png" alt=""><h3>走る順番ガチャ</h3></div>
-    <p class="lead">1〜3周目は nk2・おぎ・まる で確定。ほかの人は、自分の名前を選んでガチャを回そう！アンカーなどは、ガチャのあとで調整します。あとで入れ替えられるよっ！</p><p class="small">2周以上の人は、回す前に「まとめて走る」か「分けて走る」かを選べます。分けると、間をあけて別々の周回になります。</p>
+    <p class="lead"><b>走る順番が決まりました！</b>ガチャの結果をもとに、前半（1〜11周目）で全員が1周ずつ走れるように組み直しています。みんなの希望も反映ずみ（12/3更新）。</p><p class="small">当日の調子やタイム次第で、後半は入れ替えることがあります。「まだまだイケる！」って人は教えてね。</p>
     <div id="g-stage"></div>
     <div class="g-legend" id="g-legend"></div>
     <p class="small" style="text-align:center;margin:6px 0 0">「制限目安」＝4時間ちょうどでゴールするペース（1周12分）で、その周を走り終えていたい時刻</p>
@@ -340,7 +340,7 @@ dl.terms dd{margin:0;font-weight:700}
   <div class="card">
     <div class="hd"><img class="ic" src="images/sports_marathon_woman.png" alt=""><h3>メンバーと周回数</h3></div>
     <ol class="runners" id="list"></ol>
-    <p class="small">距離は1周2.11km（42.195km ÷ 20周）で計算した目安です。走る順番は上のガチャで決めます。自分の周回が終わったら、次の順番の人にタスキを渡します。</p>
+    <p class="small">1周は2.1km。42.195kmとの差（195m）は1周目に足されるので、<b>1周目だけ約2.3km</b>です（大会の案内より）。走る順番は上の表のとおり。自分の周回が終わったら、次の順番の人にタスキを渡します。</p>
   </div>
 
   <div class="card tint">
@@ -387,7 +387,13 @@ dl.terms dd{margin:0;font-weight:700}
 
   <div class="card tint">
     <div class="hd"><img class="ic" src="images/junbiundou_shinkyaku.png" alt=""><h3>ペースの目安</h3></div>
-    <p>4時間で20周なので、1周あたり平均12分。1kmに直すと5分40秒くらいのペースです。待っている間に体が冷えるので、出番の前に軽く動いておこう。</p>
+    <p>4時間で20周なので、1周あたり平均12分。待っている間に体が冷えるので、出番の前に軽く動いておこう。</p>
+    <dl class="terms">
+      <dt>ギリギリ</dt><dd>1km 5分41秒（時速10.6km）＝4時間ちょうど</dd>
+      <dt>15分余裕</dt><dd>1km 5分20秒（時速11.3km）</dd>
+      <dt>30分余裕</dt><dd>1km 4分59秒（時速12.1km）</dd>
+    </dl>
+    <p class="small"><b>14:00を過ぎたら？</b>　大会の案内には書いていないけど、周回コースの大会は「制限時間を過ぎたら次の周回に入れない」ことが多いです。<b>19周目を13:48までに終えてアンカーにつなぐ</b>のを目安に。遅れていたら、後半を速い人に入れ替えて調整します。各周の「制限目安」は走者タブの表にあります。</p>
   </div>
 
   <div class="card">
@@ -438,7 +444,7 @@ dl.terms dd{margin:0;font-weight:700}
       <li class="us"><b class="t">17:50</b><span><b>お店へ歩く</b><small>お風呂から5〜7分。駅をはさんだ反対側</small></span></li>
       <li class="us"><b class="t">18:00</b><span><b>打ち上げ</b><small>I.B TERRACE</small></span></li>
     </ol>
-    <p class="small"><span class="pill tbd">仮</span>　電車の時刻はあとで更新します。タクシーもバスも使わない計画です。</p>
+    <p class="small">つくばエクスプレスで柏の葉キャンパス → 流山おおたかの森は<b>となりの駅</b>。時刻は気にせず、来た電車に乗ればOK。タクシーもバスも使わない計画です。</p>
   </div>
 
   <div class="card">
@@ -502,7 +508,9 @@ dl.terms dd{margin:0;font-weight:700}
 <script>
 (function(){
 /* ===== ここを書き換えると走者タブが変わります ===== */
-var LAP_KM = 2.11;      /* 1周の距離（42.195km ÷ 20周） */
+var LAP_KM = 2.1;       /* 1周の距離（公式）。42.195kmとの差 0.195km は1周目に足される */
+var FIRST_EXTRA = 0.195, FIRST_RUNNER = 'nk2';
+function kmAt(n){return n*LAP_KM+(n>0?FIRST_EXTRA:0);}
 var GOAL_LAPS = 20;
 var RUNNERS = [
   {name:'まる', laps:1},
@@ -522,11 +530,11 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp
 var total=0;RUNNERS.forEach(function(r){total+=r.laps;});
 document.getElementById('s-laps').textContent=total;
 document.getElementById('s-people').textContent=RUNNERS.length;
-document.getElementById('s-km').textContent=(total*LAP_KM).toFixed(1);
+document.getElementById('s-km').textContent=kmAt(total).toFixed(1);
 document.getElementById('list').innerHTML=RUNNERS.map(function(r){
   var pips='';for(var k=0;k<r.laps;k++)pips+='<i></i>';
   return '<li><span class="who"><b>'+esc(r.name)+'</b>'+(r.note?'<small>'+esc(r.note)+'</small>':'')+'</span>'
-    +'<span class="laps"><span class="pips" aria-hidden="true">'+pips+'</span><b>'+r.laps+'</b>周<small>'+(r.laps*LAP_KM).toFixed(2)+' km</small></span></li>';
+    +'<span class="laps"><span class="pips" aria-hidden="true">'+pips+'</span><b>'+r.laps+'</b>周<small>'+(r.laps*LAP_KM+(r.name===FIRST_RUNNER?FIRST_EXTRA:0)).toFixed(2)+' km</small></span></li>';
 }).join('');
 /* ================= 記録（ラップ） =================
    書く：Googleフォームに裏で送信（config.js の form）。中身は JSON 1列
@@ -732,7 +740,7 @@ function renderGacha(S){
   $('g-stage').innerHTML=h;
   var o='',adm=recMode&&(CFG||DEMO);
   for(var i=1;i<=GOAL_LAPS;i++){var nm=G.byLap[i],fx=i<=FIXED_LAPS.length;
-    o+='<li class="'+(!nm?'q':(nm===gui.me?'mine':(fx?'fx':'ok')))+'"><span class="lapn">'+i+'周目<small>'+(i===GOAL_LAPS?'42.2':(i*LAP_KM).toFixed(1))+'km</small></span><span class="nm">'+(nm?esc(nm):'？？？')+'<small>制限目安 '+dueAt(i)+'</small></span>'+
+    o+='<li class="'+(!nm?'q':(nm===gui.me?'mine':(fx?'fx':'ok')))+'"><span class="lapn">'+i+'周目<small>'+kmAt(i).toFixed(1)+'km</small></span><span class="nm">'+(nm?esc(nm):'？？？')+'<small>制限目安 '+dueAt(i)+'</small></span>'+
       (fx?'<span class="tag fix">確定</span>':'')+(i===GOAL_LAPS?'<span class="tag">アンカー</span>':'')+
       (adm?'<button class="btn sm'+(gui.swapA===i?' main':'')+'" type="button" data-g="swap" data-s="'+i+'">'+(gui.swapA===i?'どこと？':'入替')+'</button>':'')+'</li>';}
   var nDone=0;for(var j=1;j<=GOAL_LAPS;j++)if(G.byLap[j])nDone++;
@@ -804,7 +812,7 @@ function render(){
   }else if(S.finished){
     var gt=S.list[GOAL_LAPS-1].t;
     h='<div class="now"><div class="small">ゴール！</div><div class="big">'+dur(gt-S.start.t)+'</div>'+
-      '<div class="who">'+GOAL_LAPS+'周 '+(GOAL_LAPS*LAP_KM).toFixed(1)+'km 完走</div><div class="small">ゴール時刻 '+clockS(gt)+'</div></div>';
+      '<div class="who">'+GOAL_LAPS+'周 '+kmAt(GOAL_LAPS).toFixed(3)+'km 完走</div><div class="small">ゴール時刻 '+clockS(gt)+'</div></div>';
   }else{
     h='<div class="now"><div class="small">いま</div><div class="big">'+S.curN+'<small> / '+GOAL_LAPS+'周目</small></div>'+
       '<div class="who">走っているのは <b>'+(S.runner?esc(S.runner):'？')+'</b></div>'+
