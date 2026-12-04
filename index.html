@@ -174,6 +174,7 @@ dl.terms dd{margin:0;font-weight:700}
 .go.start{background:#3DDC97;color:#1D2B53}
 /* 走順ガチャ */
 .gacha{border-color:var(--pop);border-width:4px}
+#g-stage:empty,#g-legend:empty{display:none}
 .gm{display:block;width:150px;height:auto;margin:4px auto 0}
 .gm .handle{transform-box:fill-box;transform-origin:center}
 .gacha.spin .gm .handle{animation:gturn .5s linear infinite}
@@ -328,8 +329,8 @@ dl.terms dd{margin:0;font-weight:700}
 
 
   <div class="card gacha" id="gacha">
-    <div class="hd"><img class="ic" src="images/sports_ekiden_man.png" alt=""><h3>走る順番ガチャ</h3></div>
-    <p class="lead"><b>走る順番が決まりました！</b>ガチャの結果をもとに、前半（1〜11周目）で全員が1周ずつ走れるように組み直しています。みんなの希望も反映ずみ（12/3更新）。</p><p class="small">当日の調子やタイム次第で、後半は入れ替えることがあります。「まだまだイケる！」って人は教えてね。</p>
+    <div class="hd"><img class="ic" src="images/sports_ekiden_man.png" alt=""><h3>走る順番</h3></div>
+    <p class="lead">前半（1〜11周目）で全員が1周ずつ走ります。</p><p class="small">当日の調子やタイム次第で、後半は入れ替えることがあります。「まだまだイケる！」って人は教えてね。</p>
     <div id="g-stage"></div>
     <div class="g-legend" id="g-legend"></div>
     <p class="small" style="text-align:center;margin:6px 0 0">「制限目安」＝4時間ちょうどでゴールするペース（1周12分）で、その周を走り終えていたい時刻</p>
@@ -740,16 +741,16 @@ function renderGacha(S){
         h+='<p class="g-who">② 走り方をえらんでね</p><div class="chips" style="justify-content:center">'+opts+'</div>';}
       h+='<button class="g-go" type="button" data-g="draw"'+(!gui.me||mine||gBusy?' disabled':'')+'>'+(mine?'もう引いたよ（'+lapsText(G.byName[gui.me])+'）':'ガチャを回す！')+'</button>';}
   }
-  $('g-stage').innerHTML=h;
+  $('g-stage').innerHTML=(G.full&&!gui.phase)?'':h; /* 全員決まったらガチャの画面は出さない */
   var o='',adm=recMode&&(CFG||DEMO),canSwap=(adm||gui.edit)&&(CFG||DEMO)&&G.full;
   var ran=0;Object.keys(S.done||{}).forEach(function(k){ran+=S.done[k];});var lock=S.start?ran+1:0; /* 走った周と、いま走っている周は動かさない */
   for(var i=1;i<=GOAL_LAPS;i++){var nm=G.byLap[i],fx=i<=FIXED_LAPS.length;
     o+='<li class="'+(!nm?'q':(nm===gui.me?'mine':(fx?'fx':'ok')))+'"><span class="lapn">'+i+'周目<small>'+kmAt(i).toFixed(1)+'km</small></span><span class="nm">'+(nm?esc(nm):'？？？')+'<small>制限目安 '+dueAt(i)+'</small></span>'+
-      (fx?'<span class="tag fix">確定</span>':'')+(i===GOAL_LAPS?'<span class="tag">アンカー</span>':'')+
+      (fx&&!G.full?'<span class="tag fix">確定</span>':'')+(i===GOAL_LAPS?'<span class="tag">アンカー</span>':'')+
       (i<=lock?'<span class="tag">'+(i<lock||S.finished?'走った':'走ってる')+'</span>':(canSwap?'<button class="btn sm'+(gui.swapA===i||gui.swapB===i?' main':'')+'" type="button" data-g="swap" data-s="'+i+'">'+(gui.swapA===i?'どこと？':(gui.swapB===i?'ここ':'入替'))+'</button>':''))+'</li>';}
   var nDone=0;for(var j=1;j<=GOAL_LAPS;j++)if(G.byLap[j])nDone++;
   $('g-order').innerHTML=o;
-  $('g-legend').innerHTML='<span class="l2"><i></i>決定</span>'+(gui.me?'<span class="l3"><i></i>'+esc(gui.me)+'さん</span>':'')+(nDone<GOAL_LAPS?'<span class="l4"><i></i>まだ（'+(GOAL_LAPS-nDone)+'周）</span>':'');
+  $('g-legend').innerHTML=G.full?'':'<span class="l2"><i></i>決定</span>'+(gui.me?'<span class="l3"><i></i>'+esc(gui.me)+'さん</span>':'')+(nDone<GOAL_LAPS?'<span class="l4"><i></i>まだ（'+(GOAL_LAPS-nDone)+'周）</span>':'');
   var a='';
   if((CFG||DEMO)&&G.full){
     if(gui.swapA&&gui.swapB){var x=G.byLap[gui.swapA],y=G.byLap[gui.swapB];
@@ -757,7 +758,7 @@ function renderGacha(S){
     else if(gui.last){a+='<p class="small" style="text-align:center">'+gui.last[0]+'周目と'+gui.last[1]+'周目を入れ替えたよ。 <button class="btn sm" type="button" data-g="swapback">元に戻す</button></p>';}
     if(!adm)a+='<p style="text-align:center;margin:10px 0 0"><button class="btn'+(gui.edit?' main':'')+'" type="button" data-g="edit">'+(gui.edit?'入れ替えをおわる':'順番を入れ替える')+'</button></p>'+
       (gui.edit&&!gui.swapA?'<p class="small" style="text-align:center">入れ替えたい周の「入替」を2つ押してね。走り終わった周は動かせません。</p>':'');}
-  if(adm){
+  if(adm&&!G.full){
     var undo=POOL.filter(function(nm){return G.evOf[nm];});
     if(undo.length)a+='<p class="small">まちがえて引いた人を戻す：'+undo.map(function(nm){return '<button class="btn sm danger" type="button" data-g="undo" data-n="'+esc(nm)+'">'+esc(nm)+'</button>';}).join(' ')+'</p>';
     a+=gui.resetAsk?'<div class="ask"><p>ガチャの結果と入れ替えを全部消して、最初からやり直しますか？</p><div class="row"><button class="btn danger" type="button" data-g="resetyes">やり直す</button><button class="btn" type="button" data-g="resetno">やめる</button></div></div>'
