@@ -428,6 +428,7 @@ dl.terms dd{margin:0;font-weight:700}
   <div class="card">
     <div class="hd"><img class="ic" src="images/mezamashidokei.png" alt=""><h3>記録係になる</h3></div>
     <p class="small">走っていない人が記録係。タスキが渡った瞬間にボタンを押すと、みんなの画面に反映されます（反映まで数十秒かかることがあります）。2人が同じ周を押しても、早いほうだけが残ります。</p>
+    <p class="small">走る順番を変えたいときは <a href="#runners">走者タブ</a> の「順番を入れ替える」から。だれでも変えられます。</p>
     <div class="row"><button class="btn" type="button" id="r-mode">記録係モードにする</button></div>
   </div>
 </section>
@@ -703,7 +704,7 @@ function dueAt(n){var m=10*60+Math.round(240*n/GOAL_LAPS);return Math.floor(m/60
 function lapsText(ls){ /* [5,6,11] → 5〜6周目と11周目 */
   var g=[],cur=null;(ls||[]).forEach(function(n){if(cur&&n===cur[1]+1)cur[1]=n;else{cur=[n,n];g.push(cur);}});
   return g.map(function(x){return x[0]===x[1]?x[0]+'周目':x[0]+'〜'+x[1]+'周目';}).join('と');}
-var gui={me:sget('me')||'',k:0,phase:'',resetAsk:false,swapA:0}, gBusy=false, rollTimer=null;
+var gui={me:sget('me')||'',k:0,phase:'',resetAsk:false,swapA:0,swapB:0,edit:false,last:null}, gBusy=false, rollTimer=null;
 var MACHINE='<svg class="gm" viewBox="0 0 150 170" aria-hidden="true">'+
   '<rect x="30" y="86" width="90" height="76" rx="12" fill="#FF6B6B" stroke="#1D2B53" stroke-width="4"/>'+
   '<circle cx="75" cy="56" r="46" fill="#DDF3FF" stroke="#1D2B53" stroke-width="4"/>'+
@@ -740,20 +741,27 @@ function renderGacha(S){
       h+='<button class="g-go" type="button" data-g="draw"'+(!gui.me||mine||gBusy?' disabled':'')+'>'+(mine?'もう引いたよ（'+lapsText(G.byName[gui.me])+'）':'ガチャを回す！')+'</button>';}
   }
   $('g-stage').innerHTML=h;
-  var o='',adm=recMode&&(CFG||DEMO);
+  var o='',adm=recMode&&(CFG||DEMO),canSwap=(adm||gui.edit)&&(CFG||DEMO)&&G.full;
+  var ran=0;Object.keys(S.done||{}).forEach(function(k){ran+=S.done[k];});var lock=S.start?ran+1:0; /* 走った周と、いま走っている周は動かさない */
   for(var i=1;i<=GOAL_LAPS;i++){var nm=G.byLap[i],fx=i<=FIXED_LAPS.length;
     o+='<li class="'+(!nm?'q':(nm===gui.me?'mine':(fx?'fx':'ok')))+'"><span class="lapn">'+i+'周目<small>'+kmAt(i).toFixed(1)+'km</small></span><span class="nm">'+(nm?esc(nm):'？？？')+'<small>制限目安 '+dueAt(i)+'</small></span>'+
       (fx?'<span class="tag fix">確定</span>':'')+(i===GOAL_LAPS?'<span class="tag">アンカー</span>':'')+
-      (adm?'<button class="btn sm'+(gui.swapA===i?' main':'')+'" type="button" data-g="swap" data-s="'+i+'">'+(gui.swapA===i?'どこと？':'入替')+'</button>':'')+'</li>';}
+      (i<=lock?'<span class="tag">'+(i<lock||S.finished?'走った':'走ってる')+'</span>':(canSwap?'<button class="btn sm'+(gui.swapA===i||gui.swapB===i?' main':'')+'" type="button" data-g="swap" data-s="'+i+'">'+(gui.swapA===i?'どこと？':(gui.swapB===i?'ここ':'入替'))+'</button>':''))+'</li>';}
   var nDone=0;for(var j=1;j<=GOAL_LAPS;j++)if(G.byLap[j])nDone++;
   $('g-order').innerHTML=o;
   $('g-legend').innerHTML='<span class="l2"><i></i>決定</span>'+(gui.me?'<span class="l3"><i></i>'+esc(gui.me)+'さん</span>':'')+(nDone<GOAL_LAPS?'<span class="l4"><i></i>まだ（'+(GOAL_LAPS-nDone)+'周）</span>':'');
   var a='';
+  if((CFG||DEMO)&&G.full){
+    if(gui.swapA&&gui.swapB){var x=G.byLap[gui.swapA],y=G.byLap[gui.swapB];
+      a+='<div class="ask"><p><b>'+gui.swapA+'周目（'+esc(x)+'）</b> と <b>'+gui.swapB+'周目（'+esc(y)+'）</b> を入れ替える？<br><small>みんなの画面の順番も変わります</small></p><div class="row"><button class="btn main" type="button" data-g="swapyes">入れ替える</button><button class="btn" type="button" data-g="swapno">やめる</button></div></div>';}
+    else if(gui.last){a+='<p class="small" style="text-align:center">'+gui.last[0]+'周目と'+gui.last[1]+'周目を入れ替えたよ。 <button class="btn sm" type="button" data-g="swapback">元に戻す</button></p>';}
+    if(!adm)a+='<p style="text-align:center;margin:10px 0 0"><button class="btn'+(gui.edit?' main':'')+'" type="button" data-g="edit">'+(gui.edit?'入れ替えをおわる':'順番を入れ替える')+'</button></p>'+
+      (gui.edit&&!gui.swapA?'<p class="small" style="text-align:center">入れ替えたい周の「入替」を2つ押してね。走り終わった周は動かせません。</p>':'');}
   if(adm){
     var undo=POOL.filter(function(nm){return G.evOf[nm];});
     if(undo.length)a+='<p class="small">まちがえて引いた人を戻す：'+undo.map(function(nm){return '<button class="btn sm danger" type="button" data-g="undo" data-n="'+esc(nm)+'">'+esc(nm)+'</button>';}).join(' ')+'</p>';
     a+=gui.resetAsk?'<div class="ask"><p>ガチャの結果と入れ替えを全部消して、最初からやり直しますか？</p><div class="row"><button class="btn danger" type="button" data-g="resetyes">やり直す</button><button class="btn" type="button" data-g="resetno">やめる</button></div></div>'
-      :'<p class="small">記録係モード：「入替」を2つ押すと、その2つの周回の走者が入れ替わります。 <button class="btn sm" type="button" data-g="reset">ガチャを全部やり直す</button></p>';}
+      :'<p class="small">記録係モード：「入替」はいつでも出ています。 <button class="btn sm" type="button" data-g="reset">ガチャを全部やり直す</button></p>';}
   $('g-admin').innerHTML=a;}
 function gDraw(){
   if(gBusy||!gui.me)return;gBusy=true;var k=myK();gui.phase='spin';renderGacha();
@@ -775,11 +783,15 @@ $('gacha').addEventListener('click',function(e){
   else if(a==='draw')return gDraw();
   else if(a==='close')gui.phase='';
   else if(a==='undo'){var ev=state().gacha.evOf[nm];if(ev)send({kind:'cancel',target:ev.id});}
-  else if(a==='swap'){var sl=+b.getAttribute('data-s');
-    if(!gui.swapA)gui.swapA=sl;else if(gui.swapA===sl)gui.swapA=0;else{send({kind:'swap',n:gui.swapA,m:sl,t:Date.now()});gui.swapA=0;}}
+  else if(a==='swap'){var sl=+b.getAttribute('data-s');gui.last=null;
+    if(!gui.swapA)gui.swapA=sl;else if(gui.swapA===sl){gui.swapA=0;gui.swapB=0;}else gui.swapB=sl;}
+  else if(a==='swapno'){gui.swapA=0;gui.swapB=0;}
+  else if(a==='swapyes'){if(gui.swapA&&gui.swapB){send({kind:'swap',n:gui.swapA,m:gui.swapB,t:Date.now()});gui.last=[gui.swapA,gui.swapB];}gui.swapA=0;gui.swapB=0;}
+  else if(a==='swapback'){if(gui.last)send({kind:'swap',n:gui.last[0],m:gui.last[1],t:Date.now()});gui.last=null;}
+  else if(a==='edit'){gui.edit=!gui.edit;gui.swapA=0;gui.swapB=0;gui.last=null;}
   else if(a==='reset')gui.resetAsk=true;
   else if(a==='resetno')gui.resetAsk=false;
-  else if(a==='resetyes'){gui.resetAsk=false;gui.swapA=0;send({kind:'gacha-reset',t:Date.now()});}
+  else if(a==='resetyes'){gui.resetAsk=false;gui.swapA=0;gui.swapB=0;send({kind:'gacha-reset',t:Date.now()});}
   renderGacha();});
 
 /* 次に走りそうな人：今の人の予定周回が残っていれば続投、なければ名簿の順で残りがある人 */
