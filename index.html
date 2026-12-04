@@ -515,6 +515,7 @@ dl.terms dd{margin:0;font-weight:700}
 var LAP_KM = 2.1;       /* 1周の距離（公式）。42.195kmとの差 0.195km は1周目に足される */
 var FIRST_EXTRA = 0.195, FIRST_RUNNER = 'nk2';
 function kmAt(n){return n*LAP_KM+(n>0?FIRST_EXTRA:0);}
+var FULL_KM=42.195;
 var GOAL_LAPS = 20;
 var RUNNERS = [
   {name:'まる', laps:1},
@@ -548,6 +549,8 @@ document.getElementById('list').innerHTML=RUNNERS.map(function(r){
 (function(){
 var CFG=window.KRM_CONFIG||null, Q=new URLSearchParams(location.search), DEMO=Q.has('demo');
 var SHEET='記録', LIMIT_MS=4*3600*1000, POLL_MS=15000, RESEND_MS=45000;
+/* いまの平均ペースのまま4時間たったときに走れている距離（走った距離＋残り時間ぶん） */
+function km4h(S){var avg=(S.last-S.start.t)/S.maxN,rest=S.start.t+LIMIT_MS-S.last;return Math.min(FULL_KM,kmAt(S.maxN)+Math.max(0,rest)/avg*LAP_KM);}
 var NAMES=RUNNERS.map(function(r){return r.name;});
 var PLAN={};RUNNERS.forEach(function(r){PLAN[r.name]=r.laps;});
 var KEY=DEMO?'krm-demo-':'krm-rec-';
@@ -877,9 +880,9 @@ function render(){
       y='<div><b>'+dur(avg)+'</b><span>平均ラップ</span></div><div><b>'+dur(S.bestMs)+'</b><span>最速ラップ</span></div>'+
         '<div class="'+(tt<=limit?'ok':'ng')+'"><b>'+(tt<=limit?'セーフ':'オーバー')+'</b><span>制限 '+clock(limit)+'</span></div>';
     }else{
-      var proj=S.start.t+avg*GOAL_LAPS,margin=limit-proj,left=GOAL_LAPS-S.maxN;
+      var proj=S.start.t+avg*GOAL_LAPS,left=GOAL_LAPS-S.maxN,km4=km4h(S);
       y='<div><b>'+dur(avg)+'</b><span>平均ラップ</span></div><div><b>'+clock(proj)+'</b><span>ゴール予想</span></div>'+
-        '<div class="'+(margin>=0?'ok':'ng')+'"><b>'+(margin>=0?'あと'+durJ(margin):durJ(margin)+'超')+'</b><span>制限 '+clock(limit)+' まで</span></div>';
+        '<div class="'+(km4>=FULL_KM?'ok':'ng')+'"><b>'+(km4>=FULL_KM?'完走ペース':km4.toFixed(1)+'km')+'</b><span>4時間（'+clock(limit)+'）で走れる距離</span></div>';
       note='<p class="small">残り'+left+'周を制限内に走るには、1周あたり'+dur((limit-S.last)/left)+'以内。</p>';
     }
     A.innerHTML=head('sports_marathon_kyuusui','ペース')+'<div class="pace">'+y+'</div>'+note;
@@ -901,7 +904,7 @@ function render(){
   }
 
   /* 人ごと */
-  var M=$('r-people');M.hidden=!(S.maxN>0);
+  var M=$('r-people');M.hidden=true; /* ひとりずつの表は使わない */
   if(!M.hidden){
     var per={};S.list.forEach(function(l){if(!l.by||l.ms==null)return;var p=per[l.by]||(per[l.by]={n:0,sum:0,best:Infinity});p.n++;p.sum+=l.ms;if(l.ms<p.best)p.best=l.ms;});
     var r2=NAMES.concat(Object.keys(per).filter(function(k){return NAMES.indexOf(k)<0;})).map(function(nm){
@@ -949,7 +952,7 @@ $('r-copy').addEventListener('click',function(){
   else{
     if(S.finished)L.push('完走！ '+dur(S.list[GOAL_LAPS-1].t-S.start.t));
     else L.push(S.curN+'/'+GOAL_LAPS+'周目 いま：'+(S.runner||'？'));
-    if(S.maxN){var avg=(S.last-S.start.t)/S.maxN;L.push('平均ラップ '+dur(avg)+(S.finished?'':' → ゴール予想 '+clock(S.start.t+avg*GOAL_LAPS)));}
+    if(S.maxN){var avg=(S.last-S.start.t)/S.maxN;L.push('平均ラップ '+dur(avg)+(S.finished?'':' → ゴール予想 '+clock(S.start.t+avg*GOAL_LAPS)+'／4時間で '+(km4h(S)>=FULL_KM?'完走ペース':km4h(S).toFixed(1)+'km')));}
     S.list.forEach(function(l){L.push(l.n+'周 '+(l.by||'？')+' '+(l.ms!=null?dur(l.ms):'–'));});
   }
   L.push('#みんなでリレーマラソンチャレンジ2026');
