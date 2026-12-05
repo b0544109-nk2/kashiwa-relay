@@ -1020,9 +1020,14 @@ function endRender(S){
   E.innerHTML=head('undoukai_relay_white',S.finished?'完走おめでとう！':'エンドカード（見本）')+
     (endUrl&&endKey===key?'<img class="ec" src="'+endUrl+'" alt="完走のエンドカード">':'<p class="small">作成中…</p>')+
     '<div class="row"><a class="btn main" id="ec-dl" download="kashiwa-relay-2026.png" href="'+(endKey===key?endUrl:'#')+'">画像を保存</a>'+
-    '<button class="btn" type="button" id="ec-share">LINEなどで送る</button></div>'+
-    '<p class="small">保存できないときは、画像を長押しして保存してね。'+(S.finished?'':'見本モードでは、ゴール予想のタイムで作っています。')+'</p>';
+    '<button class="btn" type="button" id="ec-share">LINEなどで送る</button>'+
+    '<button class="btn" type="button" id="ec-x">𝕏 に投稿</button></div>'+
+    '<p class="small">「𝕏 に投稿」は画像を保存してから𝕏を開くので、投稿画面で画像を添付してね。保存できないときは、画像を長押しして保存してね。'+(S.finished?'':'見本モードでは、ゴール予想のタイムで作っています。')+'</p>';
   if(endKey!==key){endKey=key;endUrl='';makeEndCard(t,names).then(function(u){if(endKey===key){endUrl=u;render();}});}
+  var xb=$('ec-x');if(xb)xb.onclick=function(){ /* ほかのサイト（ばぶるさっかー）と同じ：画像を保存して、𝕏の投稿画面を開く（スマホは𝕏アプリが立ち上がる） */
+    if(endUrl){var a=$('ec-dl');if(a)a.click();}
+    var txt='KASHIWAリレーマラソン 完走！🏃‍♂️🎉\n'+names.length+'人で42.195kmをつないで '+t+'\n#みんなでリレーマラソンチャレンジ2026';
+    window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(txt),'_blank','noopener');};
   var sh=$('ec-share');if(sh)sh.onclick=function(){if(!endUrl)return;
     fetch(endUrl).then(function(r){return r.blob();}).then(function(b){var f=new File([b],'kashiwa-relay-2026.png',{type:'image/png'});
       if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],text:'#みんなでリレーマラソンチャレンジ2026'}).catch(function(){});
