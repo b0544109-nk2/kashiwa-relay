@@ -998,7 +998,7 @@ function makeEndCard(timeText,names){
     rr(c,x0,540,tmw,170,36);c.fillStyle='#fff';c.fill();c.lineWidth=8;c.strokeStyle=INK;c.stroke();
     c.fillStyle=INK;c.textBaseline='middle';c.fillText(timeText,x0+40,630);
     /* ひとこと */
-    c.font='900 36px '+M;c.textBaseline='alphabetic';c.fillText('42.195km・20周を '+names.length+'人でつないだよ',x0,790);
+    c.font='48px '+D;c.textBaseline='alphabetic';c.fillText('42.195km',x0,795);
     /* 名前バッジ */
     c.font='900 28px '+M;var bx=x0,by=830,maxX=x0+640;
     names.forEach(function(nm){var w=c.measureText(nm).width+40;if(bx+w>maxX&&bx>x0){bx=x0;by+=64;}
