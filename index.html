@@ -236,6 +236,7 @@ dl.terms dd{margin:0;font-weight:700}
 .g-legend i{width:14px;height:14px;border-radius:4px;border:2px solid #1D2B53;display:inline-block}
 .g-legend .l1 i{background:#C9EEFF}.g-legend .l2 i{background:var(--mint)}.g-legend .l3 i{background:var(--sun)}.g-legend .l4 i{background:transparent;border:2px dashed var(--mute)}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
+.plist{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:4px}.plist small{font-weight:700;opacity:.75;margin-left:4px}
 .chip{appearance:none;font:inherit;font-weight:900;font-size:14px;min-height:42px;padding:0 13px;border-radius:99px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--sun);color:#1D2B53}
 .chip small{font-weight:700;font-size:11px;color:var(--mute);margin-left:3px}
@@ -905,7 +906,7 @@ function render(){
       x+='<p>完走しました。おつかれさま！</p>';
     }else{
       x+='<button class="go" type="button" data-act="lap">'+S.curN+'周目 おわり！<small>'+(S.runner?esc(S.runner)+'さんが通過・タスキを渡したら押す':'通過したら押す')+'</small></button>';
-      if(ui.ask){
+      if(false){ /* 記録後の「次を走るのは？」は使わない（次は走る順番の表のとおり） */
         x+='<div class="ask"><p>'+ui.ask.n+'周目を記録しました（'+clockS(ui.ask.t)+'）。次を走るのは？</p>'+chipsHtml(ui.ask.next,'next',S)+
           '<div class="row"><button class="btn main sm" type="button" data-act="ok">これでOK</button></div></div>';
       }else{
@@ -938,14 +939,17 @@ function render(){
   if(!L.hidden){
     var rows=S.list.slice().reverse().map(function(l){
       var nm=l.by?esc(l.by):'？';
-      if(recMode&&l.ev)nm='<button type="button" data-act="fixlap" data-n="'+l.n+'">'+nm+'</button>';
+      if(l.by)nm='<button type="button" data-act="person" data-n="'+esc(l.by)+'">'+nm+'</button>';
       return '<tr'+(l.ms!=null&&l.ms===S.bestMs?' class="best"':'')+'><td class="n">'+l.n+'</td><td>'+nm+'</td><td class="r">'+(l.ms!=null?dur(l.ms):'–')+'</td><td class="r">'+(l.t?clock(l.t):'記録なし')+'</td></tr>';}).join('');
     var fx='';
-    if(recMode&&ui.fixLap)fx='<div class="ask"><p>'+ui.fixLap+'周目を走ったのは？</p>'+chipsHtml((S.list[ui.fixLap-1]||{}).by,'fix',null)+
-      '<div class="row"><button class="btn sm" type="button" data-act="fixno">やめる</button></div></div>';
+    if(ui.person){var who=ui.person,plan=(S.gacha&&S.gacha.plan)||[],items=[];
+      S.list.forEach(function(l){if(l.by===who)items.push('<li><b>'+l.n+'周目</b>　'+(l.ms!=null?dur(l.ms):'–')+(l.ms!=null&&l.ms===S.bestMs?' 🏅':'')+'<small>（'+(l.t?clock(l.t)+' 通過':'記録なし')+'）</small></li>');});
+      if(!S.finished&&S.runner===who)items.push('<li><b>'+S.curN+'周目</b>　いま走ってる！</li>');
+      plan.forEach(function(nm,i){var n=i+1;if(nm===who&&n>S.curN)items.push('<li><b>'+n+'周目</b>　<small>これから（制限目安 '+dueAt(n)+'）</small></li>');});
+      fx='<div class="ask"><p><b>'+esc(who)+'</b> さんのラップ</p><ul class="plist">'+items.join('')+'</ul><div class="row"><button class="btn sm" type="button" data-act="personno">とじる</button></div></div>';}
     L.innerHTML=head('sports_ekiden_man','1周ごとのタイム')+fx+
       '<div class="scroll"><table class="tbl"><thead><tr><th>周</th><th>走った人</th><th class="r">ラップ<br><small>分:秒</small></th><th class="r">通過<br><small>時:分</small></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
-      '<p class="small">黄色は最速ラップ。'+(recMode?'名前を押すと、走った人を直せます。':'')+'</p>';
+      '<p class="small">黄色は最速ラップ。名前を押すと、その人のほかのラップが見られます。</p>';
   }
 
   /* 人ごと */
@@ -990,7 +994,7 @@ $('record').addEventListener('click',function(e){
   if(a==='lap'||a==='lap2'){var t2=Date.now(),by=S.runner,nx=suggest(S,by);
     if(a==='lap'&&S.lastLap&&t2-S.lastLap.t<60000){ui.dbl={t:t2};ui.ask=null;render();return;}
     if(a==='lap2'&&ui.dbl)t2=ui.dbl.t;ui.dbl=null;
-    ui.ask={n:S.curN,t:t2,next:nx};send({kind:'lap',t:t2,n:S.curN,by:by,next:nx});return;}
+    ui.ask=null;send({kind:'lap',t:t2,n:S.curN,by:by,next:nx});return;}
   if(a==='lapno'){ui.dbl=null;render();return;}
   if(a==='next'&&ui.ask){if(nm!==ui.ask.next){ui.ask.next=nm;send({kind:'next',n:ui.ask.n+1,next:nm});}else render();return;}
   if(a==='ok'){ui.ask=null;render();return;}
@@ -998,7 +1002,8 @@ $('record').addEventListener('click',function(e){
   if(a==='undo'&&S.lastLap){ui.confirm={text:S.lastLap.n+'周目（'+clockS(S.lastLap.t)+'）の記録を取り消しますか？',target:S.lastLap.id};ui.ask=null;render();return;}
   if(a==='yes'&&ui.confirm){var tg=ui.confirm.target;ui.confirm=null;send({kind:'cancel',target:tg});return;}
   if(a==='no'){ui.confirm=null;render();return;}
-  if(a==='fixlap'){ui.fixLap=+nm;render();return;}
+  if(a==='person'){ui.person=(ui.person===nm?null:nm);render();return;}
+  if(a==='personno'){ui.person=null;render();return;}
   if(a==='fix'&&ui.fixLap){var l=S.list[ui.fixLap-1];ui.fixLap=null;if(l&&l.ev&&nm!==l.by)send({kind:'fix',target:l.ev.id,by:nm});else render();return;}
   if(a==='fixno'){ui.fixLap=null;render();return;}
 });
