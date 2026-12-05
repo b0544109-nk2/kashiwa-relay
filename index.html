@@ -75,7 +75,17 @@ img{max-width:100%}
 .parade img.sm{height:clamp(70px,21vw,108px)}
 
 /* tabs */
-.tabs{position:sticky;top:0;z-index:9;background:var(--canvas);border-bottom:3px solid var(--ink)}
+.topbar{position:sticky;top:0;z-index:9}
+.tabs{background:var(--canvas);border-bottom:3px solid var(--ink)}
+.band{background:#1D2B53;color:#fff;font-weight:900;font-size:14px;line-height:1.3}
+.band .wrap{display:flex;align-items:center;gap:6px;padding:6px 12px;overflow-x:auto;white-space:nowrap}
+.band .now{background:var(--sun);color:#1D2B53;border-radius:99px;padding:3px 12px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none}
+.band .now *,.band .nx *{display:inline!important;font-size:inherit}
+.band .nx{white-space:nowrap;flex:none}
+.band .now b{font-family:var(--disp);font-weight:400}
+.band .tm{font-variant-numeric:tabular-nums}
+.band .nx{opacity:.95}.band .nx small{opacity:.7;font-weight:700;margin-right:3px}
+.band .ar{opacity:.6}
 .tabs .wrap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding-block:9px}
 .tab{appearance:none;font:inherit;font-family:var(--disp);color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:99px;min-height:44px;font-size:11.5px;cursor:pointer;padding:2px 0;letter-spacing:-.03em;box-shadow:2px 3px 0 var(--shadow)}
 .tab[aria-selected="true"]{background:#1D2B53;color:#FFD23F;border-color:#1D2B53;transform:translateY(2px);box-shadow:0 1px 0 var(--shadow)}
@@ -264,6 +274,8 @@ dl.terms dd{margin:0;font-weight:700}
   </div>
 </header>
 
+<div class="topbar">
+<div id="band" class="band" hidden></div>
 <nav class="tabs" role="tablist" aria-label="しおりの章">
   <div class="wrap">
     <button class="tab" role="tab" id="t-overview" aria-controls="overview">概要</button>
@@ -274,6 +286,7 @@ dl.terms dd{margin:0;font-weight:700}
     <button class="tab" role="tab" id="t-packing" aria-controls="packing">持ち物</button>
   </div>
 </nav>
+</div>
 
 <main><div class="wrap">
 
@@ -834,6 +847,7 @@ function head(img,title,tag){return '<div class="hd"><img class="ic" src="images
 function render(){
   if(!$('record'))return;
   var S=state(),now=Date.now(),h='';
+  bandRender(S);
   if(gui.phase!=='spin')renderGacha(S);
   /* 状況 */
   if(!CFG&&!DEMO){
@@ -935,8 +949,22 @@ function render(){
   $('r-mode').textContent=recMode?'記録係モードをやめる':'記録係モードにする';
 }
 
+/* ---------- タブの上の帯：いまの走者・経過・次・その次 ---------- */
+function bandRender(S){
+  var el=$('band');if(!el)return;S=S||state();
+  if(!CFG&&!DEMO){el.hidden=true;return;}
+  var plan=(S.gacha&&S.gacha.plan)||[],h;
+  function nx(lbl,n){var nm=plan[n-1];return nm?'<span class="ar">›</span><span class="nx"><small>'+lbl+'</small>'+esc(nm)+'</span>':'';}
+  if(!S.start){h='<span class="now">スタート前</span>'+nx('1周目',1)+nx('次',2);}
+  else if(S.finished){h='<span class="now">🎉 完走！</span><span class="nx">'+dur(S.list[GOAL_LAPS-1].t-S.start.t)+'</span>';}
+  else{
+    var n=S.curN,who=S.runner||plan[n-1]||'？';
+    h='<span class="now">🏃 '+n+'周目 <b>'+esc(who)+'</b> <span class="tm" id="band-tm">'+(S.last?dur(Date.now()-S.last):'')+'</span></span>'+
+      (n<GOAL_LAPS?nx('次',n+1):'<span class="nx">アンカー！</span>')+(n+1<GOAL_LAPS?nx('その次',n+2):'');}
+  el.innerHTML='<div class="wrap">'+h+'</div>';el.hidden=false;}
+
 /* 毎秒：この周の経過だけ書きかえる */
-setInterval(function(){if(!visible)return;var el=$('r-tick');if(!el)return;var S=state();if(S.last&&!S.finished)el.textContent=dur(Date.now()-S.last);},1000);
+setInterval(function(){var bt=$('band-tm');if(bt){var S0=state();if(S0.last&&!S0.finished)bt.textContent=dur(Date.now()-S0.last);}if(!visible)return;var el=$('r-tick');if(!el)return;var S=state();if(S.last&&!S.finished)el.textContent=dur(Date.now()-S.last);},1000);
 
 /* ---------- 操作 ---------- */
 $('record').addEventListener('click',function(e){
@@ -988,7 +1016,7 @@ function poll(){
     .then(function(){busy=false;render();});}
 function schedule(){clearInterval(pollTimer);pollTimer=null;
   if(visible&&!document.hidden&&CFG&&!DEMO)pollTimer=setInterval(poll,POLL_MS);}
-window.KRM_onTab=function(id){visible=(id==='record'||id==='runners');if(visible)poll();schedule();};
+window.KRM_onTab=function(id){visible=true; /* 帯のため、どのタブでも読む */if(visible)poll();schedule();};
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&visible)poll();schedule();});
 
 /* ---------- 見本データ（?demo） ---------- */
