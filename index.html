@@ -335,6 +335,11 @@ dl.terms dd{margin:0;font-weight:700}
 
 <!-- 走者 -->
 <section id="runners" role="tabpanel" aria-labelledby="t-runners" hidden>
+  <div class="card" id="runners-done" hidden>
+    <div class="hd"><img class="ic" src="images/sports_marathon_woman.png" alt=""><h3>レースはおわりました！</h3></div>
+    <p>走った順番やラップ、ゴール予想の移り変わりは記録タブで見られます。</p>
+    <p style="margin-top:10px"><a class="btn main" href="#record" data-goto="record">記録を見る</a></p>
+  </div>
   <div class="card key">
     <div class="hd"><img class="ic" src="images/sports_marathon_man.png" alt=""><h2>だれが何周走る？</h2></div>
     <p class="lead">1人1〜3周。合計がちょうど20周になるように割り振っています。</p>
@@ -869,6 +874,7 @@ function render(){
   if(!$('record'))return;
   var S=state(),now=Date.now(),h='';
   bandRender(S);membersRender(S);endRender(S);
+  var rd=$('runners-done');if(rd){rd.hidden=!S.finished;Array.prototype.forEach.call(document.querySelectorAll('#runners > .card'),function(c){if(c!==rd)c.hidden=!!S.finished;});}
   if(gui.phase!=='spin')renderGacha(S);
   /* 状況 */
   if(!CFG&&!DEMO){
@@ -946,7 +952,7 @@ function render(){
     var rows=S.list.slice().reverse().map(function(l){
       var nm=l.by?esc(l.by):'？';
       if(l.by)nm='<button type="button" data-act="person" data-n="'+esc(l.by)+'">'+nm+'</button>';
-      return '<tr'+(l.ms!=null&&l.ms===S.bestMs?' class="best"':'')+'><td class="n">'+l.n+'</td><td>'+nm+'</td><td class="r">'+(l.ms!=null?dur(l.ms):'–')+'</td><td class="r">'+(l.t?clock(l.t):'記録なし')+'</td></tr>';}).join('');
+      return '<tr'+(l.ms!=null&&l.ms===S.bestMs?' class="best"':'')+'><td class="n">'+l.n+'</td><td>'+nm+'</td><td class="r">'+(l.ms!=null?dur(l.ms):'–')+'</td><td class="r">'+(l.t?clock(l.t):'記録なし')+'</td><td class="r">'+(l.t&&S.start?(l.n>=GOAL_LAPS?'🏁':'')+clock(l.t+(FULL_KM-kmAt(l.n))*((l.t-S.start.t)/kmAt(l.n))):'–')+'</td></tr>';}).join('');
     var fx='';
     if(ui.person){var who=ui.person,plan=(S.gacha&&S.gacha.plan)||[],items=[];
       S.list.forEach(function(l){if(l.by===who)items.push('<li><b>'+l.n+'周目</b>　'+(l.ms!=null?dur(l.ms):'–')+(l.ms!=null&&l.ms===S.bestMs?' 🏅':'')+'<small>（'+(l.t?clock(l.t)+' 通過':'記録なし')+'）</small></li>');});
@@ -954,7 +960,7 @@ function render(){
       plan.forEach(function(nm,i){var n=i+1;if(nm===who&&n>S.curN)items.push('<li><b>'+n+'周目</b>　<small>これから（制限目安 '+dueAt(n)+'）</small></li>');});
       fx='<div class="ask"><p><b>'+esc(who)+'</b> さんのラップ</p><ul class="plist">'+items.join('')+'</ul><div class="row"><button class="btn sm" type="button" data-act="personno">とじる</button></div></div>';}
     L.innerHTML=head('sports_ekiden_man','1周ごとのタイム')+fx+
-      '<div class="scroll"><table class="tbl"><thead><tr><th>周</th><th>走った人</th><th class="r">ラップ<br><small>分:秒</small></th><th class="r">通過<br><small>時:分</small></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+      '<div class="scroll"><table class="tbl"><thead><tr><th>周</th><th>走った人</th><th class="r">ラップ<br><small>分:秒</small></th><th class="r">通過<br><small>時:分</small></th><th class="r">ゴール予想<br><small>その時点</small></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
       '<p class="small">黄色は最速ラップ。名前を押すと、その人のほかのラップが見られます。</p>';
   }
 
