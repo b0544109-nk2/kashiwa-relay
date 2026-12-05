@@ -916,7 +916,7 @@ function render(){
     if(recMode&&ui.fixLap)fx='<div class="ask"><p>'+ui.fixLap+'周目を走ったのは？</p>'+chipsHtml((S.list[ui.fixLap-1]||{}).by,'fix',null)+
       '<div class="row"><button class="btn sm" type="button" data-act="fixno">やめる</button></div></div>';
     L.innerHTML=head('sports_ekiden_man','1周ごとのタイム')+fx+
-      '<div class="scroll"><table class="tbl"><thead><tr><th>周</th><th>走った人</th><th class="r">ラップ</th><th class="r">通過</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+      '<div class="scroll"><table class="tbl"><thead><tr><th>周</th><th>走った人</th><th class="r">ラップ<br><small>分:秒</small></th><th class="r">通過<br><small>時:分</small></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
       '<p class="small">黄色は最速ラップ。'+(recMode?'名前を押すと、走った人を直せます。':'')+'</p>';
   }
 
