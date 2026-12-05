@@ -157,6 +157,9 @@ dl.terms dd{margin:0;font-weight:700}
 .laps small{display:block;font-size:12px;color:var(--mute);font-weight:700;font-variant-numeric:tabular-nums}
 .pips{display:inline-flex;gap:3px;margin-right:6px;vertical-align:2px}
 .pips i{width:10px;height:10px;border-radius:50%;background:var(--sun);border:2px solid var(--ink)}
+.pips i.todo{background:transparent}
+.pips i.run{background:var(--pop);animation:gshake .6s infinite}
+#list-sum{font-weight:900;margin:0 0 6px}
 
 /* checklist */
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:700;cursor:pointer}
@@ -354,6 +357,7 @@ dl.terms dd{margin:0;font-weight:700}
 
   <div class="card">
     <div class="hd"><img class="ic" src="images/sports_marathon_woman.png" alt=""><h3>メンバーと周回数</h3></div>
+    <p id="list-sum" class="small" hidden></p>
     <ol class="runners" id="list"></ol>
     <p class="small">1周は2.1km。42.195kmとの差（195m）は1周目に足されるので、<b>1周目だけ約2.3km</b>です（大会の案内より）。走る順番は上の表のとおり。自分の周回が終わったら、次の順番の人にタスキを渡します。</p>
   </div>
@@ -862,7 +866,7 @@ function head(img,title,tag){return '<div class="hd"><img class="ic" src="images
 function render(){
   if(!$('record'))return;
   var S=state(),now=Date.now(),h='';
-  bandRender(S);
+  bandRender(S);membersRender(S);
   if(gui.phase!=='spin')renderGacha(S);
   /* 状況 */
   if(!CFG&&!DEMO){
@@ -966,6 +970,20 @@ function render(){
   $('r-sync').textContent=DEMO?'見本データ（この端末だけ）':loadErr?'読み込めませんでした：'+loadErr+'（電波を確認して「更新」）':lastOk?'最終更新 '+clockS(lastOk)+'（15秒ごとに自動更新）':'読み込み中…';
   $('r-mode').textContent=recMode?'記録係モードをやめる':'記録係モードにする';
 }
+
+/* ---------- メンバーと周回数（実績）：走った周●・走ってる●・これから○ ---------- */
+function membersRender(S){
+  var el=$('list');if(!el||!S.start)return;
+  var G=S.gacha||{},plan=G.byName||{},per={},teamKm=0;
+  S.list.forEach(function(l){if(!l.by)return;var p=per[l.by]||(per[l.by]={n:0,km:0,sum:0,c:0});p.n++;var k=l.n===1?LAP_KM+FIRST_EXTRA:LAP_KM;p.km+=k;teamKm+=k;if(l.ms!=null){p.sum+=l.ms;p.c++;}});
+  var names=RUNNERS.map(function(r){return r.name;});Object.keys(per).forEach(function(k){if(names.indexOf(k)<0)names.push(k);});
+  el.innerHTML=names.map(function(nm){
+    var p=per[nm]||{n:0,km:0,sum:0,c:0},run=(!S.finished&&S.runner===nm)?1:0,future=(plan[nm]||[]).filter(function(n){return n>S.curN||(S.finished&&false);}).length;
+    if(S.finished)future=0;var tot=p.n+run+future,pips='';
+    for(var k=0;k<p.n;k++)pips+='<i></i>';if(run)pips+='<i class="run"></i>';for(k=0;k<future;k++)pips+='<i class="todo"></i>';
+    return '<li><span class="who"><b>'+esc(nm)+'</b>'+(p.c?'<small>平均 '+dur(p.sum/p.c)+'</small>':(run?'<small>いま走ってる！</small>':''))+'</span>'+
+      '<span class="laps"><span class="pips" aria-hidden="true">'+pips+'</span><b>'+p.n+'</b>/'+tot+'周<small>'+p.km.toFixed(2)+' km</small></span></li>';}).join('');
+  var sm=$('list-sum');sm.hidden=false;sm.textContent=(S.finished?'完走！':'いま')+' チームで '+S.maxN+'周・'+teamKm.toFixed(1)+'km（●走った ●走ってる ○これから）';}
 
 /* ---------- タブの上の帯：いまの走者・経過・次・その次 ---------- */
 function bandRender(S){
