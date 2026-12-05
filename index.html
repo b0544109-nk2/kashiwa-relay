@@ -455,7 +455,7 @@ dl.terms dd{margin:0;font-weight:700}
   <div class="card">
     <div class="hd"><img class="ic" src="images/mezamashidokei.png" alt=""><h3>記録係になる</h3></div>
     <p class="small">走っていない人が記録係。タスキが渡った瞬間にボタンを押すと、みんなの画面に反映されます（反映まで数十秒かかることがあります）。2人が同じ周を押しても、早いほうだけが残ります。</p>
-    <p class="small">走る順番を変えたいときは <a href="#runners">走者タブ</a> の「順番を入れ替える」から。だれでも変えられます。</p>
+    <p class="small">走る順番を変えたいときは <a href="#runners">走者タブ</a> の「順番・走者を変える」から。入れ替えも、ほかの人との交代も、だれでもできます。</p>
     <div class="row"><button class="btn" type="button" id="r-mode">記録係モードにする</button></div>
   </div>
 </section>
@@ -612,7 +612,7 @@ function parseCSV(t){var rows=[],row=[],f='',q=false;
   if(f!==''||row.length){row.push(f);rows.push(row);}return rows;}
 function clean(e){ /* 他人の書いた値は信用しない：形をそろえる */
   if(!e||typeof e!=='object')return null;
-  var k=String(e.kind||'');if(['start','lap','next','fix','cancel','gacha','gacha-reset','split','swap'].indexOf(k)<0)return null;
+  var k=String(e.kind||'');if(['start','lap','next','fix','cancel','gacha','gacha-reset','split','swap','assign'].indexOf(k)<0)return null;
   var id=String(e.id||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40);if(!id)return null;
   var o={id:id,kind:k,t:+e.t||0,n:Math.round(+e.n||0),by:String(e.by||'').slice(0,30),next:String(e.next||'').slice(0,30),
     target:String(e.target||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40),dev:String(e.dev||'').slice(0,20),seq:+e.seq||0,r:Math.min(Math.max(+e.r||0,0),0.999999),m:Math.round(+e.m||0)};
@@ -728,7 +728,8 @@ function gachaOf(live){
       var st0=c[Math.min(Math.floor(R()*c.length),c.length-1)];
       for(var q2=st0;q2<st0+p;q2++){byLap[q2]=e.by;mine.push(q2);}});});
   cutover();
-  live.forEach(function(e){ /* 入れ替え */
+  live.forEach(function(e){ /* 入れ替え（swap）と、走者の交代（assign：その周をほかの人が走る）を届いた順に */
+    if(e.kind==='assign'&&e.seq>=resetSeq&&e.n>=1&&e.n<=GOAL_LAPS&&NAMES.concat(RUNNERS.map(function(r){return r.name;})).indexOf(e.by)>=0){byLap[e.n]=e.by;return;}
     if(e.kind!=='swap'||e.seq<resetSeq||!(e.n>=1&&e.n<=GOAL_LAPS&&e.m>=1&&e.m<=GOAL_LAPS))return;
     var x=byLap[e.n],y=byLap[e.m];if(y)byLap[e.n]=y;else delete byLap[e.n];if(x)byLap[e.m]=x;else delete byLap[e.m];});
   var byName={},full=true,plan=[],order=[];
@@ -738,7 +739,7 @@ function dueAt(n){var m=10*60+Math.round(240*kmAt(n)/42.195);return Math.floor(m
 function lapsText(ls){ /* [5,6,11] → 5〜6周目と11周目 */
   var g=[],cur=null;(ls||[]).forEach(function(n){if(cur&&n===cur[1]+1)cur[1]=n;else{cur=[n,n];g.push(cur);}});
   return g.map(function(x){return x[0]===x[1]?x[0]+'周目':x[0]+'〜'+x[1]+'周目';}).join('と');}
-var gui={me:sget('me')||'',k:0,phase:'',resetAsk:false,swapA:0,swapB:0,edit:false,last:null}, gBusy=false, rollTimer=null;
+var gui={me:sget('me')||'',k:0,phase:'',resetAsk:false,swapA:0,swapB:0,subN:0,subTo:'',edit:false,last:null}, gBusy=false, rollTimer=null;
 var MACHINE='<svg class="gm" viewBox="0 0 150 170" aria-hidden="true">'+
   '<rect x="30" y="86" width="90" height="76" rx="12" fill="#FF6B6B" stroke="#1D2B53" stroke-width="4"/>'+
   '<circle cx="75" cy="56" r="46" fill="#DDF3FF" stroke="#1D2B53" stroke-width="4"/>'+
@@ -780,7 +781,8 @@ function renderGacha(S){
   for(var i=1;i<=GOAL_LAPS;i++){var nm=G.byLap[i],fx=i<=FIXED_LAPS.length;
     o+='<li class="'+(!nm?'q':(nm===gui.me?'mine':(fx?'fx':'ok')))+'"><span class="lapn">'+i+'周目<small>'+kmAt(i).toFixed(1)+'km</small></span><span class="nm">'+(nm?esc(nm):'？？？')+'<small>制限目安 '+dueAt(i)+'</small></span>'+
       (fx&&!G.full?'<span class="tag fix">確定</span>':'')+(i===GOAL_LAPS?'<span class="tag">アンカー</span>':'')+
-      (i<=lock?'<span class="tag">'+(i<lock||S.finished?'走った':'走ってる')+'</span>':(canSwap?'<button class="btn sm'+(gui.swapA===i||gui.swapB===i?' main':'')+'" type="button" data-g="swap" data-s="'+i+'">'+(gui.swapA===i?'どこと？':(gui.swapB===i?'ここ':'入替'))+'</button>':''))+'</li>';}
+      (i<=lock?'<span class="tag">'+(i<lock||S.finished?'走った':'走ってる')+'</span>':(canSwap?'<button class="btn sm'+(gui.swapA===i||gui.swapB===i?' main':'')+'" type="button" data-g="swap" data-s="'+i+'">'+(gui.swapA===i?'どこと？':(gui.swapB===i?'ここ':'入替'))+'</button>'+
+        (gui.swapA?'':'<button class="btn sm'+(gui.subN===i?' main':'')+'" type="button" data-g="sub" data-s="'+i+'">交代</button>'):''))+'</li>';}
   var nDone=0;for(var j=1;j<=GOAL_LAPS;j++)if(G.byLap[j])nDone++;
   $('g-order').innerHTML=o;
   $('g-legend').innerHTML=G.full?'':'<span class="l2"><i></i>決定</span>'+(gui.me?'<span class="l3"><i></i>'+esc(gui.me)+'さん</span>':'')+(nDone<GOAL_LAPS?'<span class="l4"><i></i>まだ（'+(GOAL_LAPS-nDone)+'周）</span>':'');
@@ -788,9 +790,16 @@ function renderGacha(S){
   if((CFG||DEMO)&&G.full){
     if(gui.swapA&&gui.swapB){var x=G.byLap[gui.swapA],y=G.byLap[gui.swapB];
       a+='<div class="ask"><p><b>'+gui.swapA+'周目（'+esc(x)+'）</b> と <b>'+gui.swapB+'周目（'+esc(y)+'）</b> を入れ替える？<br><small>みんなの画面の順番も変わります</small></p><div class="row"><button class="btn main" type="button" data-g="swapyes">入れ替える</button><button class="btn" type="button" data-g="swapno">やめる</button></div></div>';}
+    else if(gui.subN&&gui.subTo){
+      a+='<div class="ask"><p><b>'+gui.subN+'周目</b>を <b>'+esc(G.byLap[gui.subN])+'</b> → <b>'+esc(gui.subTo)+'</b> に変える？<br><small>みんなの画面の順番も変わります</small></p><div class="row"><button class="btn main" type="button" data-g="subyes">変える</button><button class="btn" type="button" data-g="subno">やめる</button></div></div>';}
+    else if(gui.subN){var cur=G.byLap[gui.subN];
+      a+='<div class="ask"><p><b>'+gui.subN+'周目</b>（いまは '+esc(cur)+'）はだれが走る？</p><div class="chips">'+
+        RUNNERS.map(function(r){return r.name;}).filter(function(nm){return nm!==cur;}).map(function(nm){return '<button type="button" class="chip" data-g="subto" data-n="'+esc(nm)+'">'+esc(nm)+'<small>'+((G.byName[nm]||[]).length)+'周</small></button>';}).join('')+
+        '</div><div class="row"><button class="btn" type="button" data-g="subno">やめる</button></div></div>';}
+    else if(gui.last&&gui.last.sub){a+='<p class="small" style="text-align:center">'+gui.last.n+'周目を '+esc(gui.last.from)+' → '+esc(gui.last.to)+' に変えたよ。 <button class="btn sm" type="button" data-g="subback">元に戻す</button></p>';}
     else if(gui.last){a+='<p class="small" style="text-align:center">'+gui.last[0]+'周目と'+gui.last[1]+'周目を入れ替えたよ。 <button class="btn sm" type="button" data-g="swapback">元に戻す</button></p>';}
-    if(!adm)a+='<p style="text-align:center;margin:10px 0 0"><button class="btn'+(gui.edit?' main':'')+'" type="button" data-g="edit">'+(gui.edit?'入れ替えをおわる':'順番を入れ替える')+'</button></p>'+
-      (gui.edit&&!gui.swapA?'<p class="small" style="text-align:center">入れ替えたい周の「入替」を2つ押してね。走り終わった周は動かせません。</p>':'');}
+    if(!adm)a+='<p style="text-align:center;margin:10px 0 0"><button class="btn'+(gui.edit?' main':'')+'" type="button" data-g="edit">'+(gui.edit?'変更をおわる':'順番・走者を変える')+'</button></p>'+
+      (gui.edit&&!gui.swapA&&!gui.subN?'<p class="small" style="text-align:center">「入替」を2つ押すと、その2周の走者が入れ替わります。<br>「交代」は、その周をほかの人に走ってもらうとき。走り終わった周は変えられません。</p>':'');}
   if(adm&&!G.full){
     var undo=POOL.filter(function(nm){return G.evOf[nm];});
     if(undo.length)a+='<p class="small">まちがえて引いた人を戻す：'+undo.map(function(nm){return '<button class="btn sm danger" type="button" data-g="undo" data-n="'+esc(nm)+'">'+esc(nm)+'</button>';}).join(' ')+'</p>';
@@ -817,12 +826,17 @@ $('gacha').addEventListener('click',function(e){
   else if(a==='draw')return gDraw();
   else if(a==='close')gui.phase='';
   else if(a==='undo'){var ev=state().gacha.evOf[nm];if(ev)send({kind:'cancel',target:ev.id});}
-  else if(a==='swap'){var sl=+b.getAttribute('data-s');gui.last=null;
+  else if(a==='swap'){var sl=+b.getAttribute('data-s');gui.last=null;gui.subN=0;gui.subTo='';
     if(!gui.swapA)gui.swapA=sl;else if(gui.swapA===sl){gui.swapA=0;gui.swapB=0;}else gui.swapB=sl;}
   else if(a==='swapno'){gui.swapA=0;gui.swapB=0;}
+  else if(a==='sub'){var sn=+b.getAttribute('data-s');gui.last=null;gui.swapA=0;gui.swapB=0;gui.subTo='';gui.subN=(gui.subN===sn?0:sn);}
+  else if(a==='subto')gui.subTo=nm;
+  else if(a==='subno'){gui.subN=0;gui.subTo='';}
+  else if(a==='subyes'){var G1=state().gacha,fr=G1.byLap[gui.subN];if(gui.subN&&gui.subTo){send({kind:'assign',n:gui.subN,by:gui.subTo,t:Date.now()});gui.last={sub:1,n:gui.subN,from:fr,to:gui.subTo};}gui.subN=0;gui.subTo='';}
+  else if(a==='subback'){if(gui.last&&gui.last.sub)send({kind:'assign',n:gui.last.n,by:gui.last.from,t:Date.now()});gui.last=null;}
   else if(a==='swapyes'){if(gui.swapA&&gui.swapB){send({kind:'swap',n:gui.swapA,m:gui.swapB,t:Date.now()});gui.last=[gui.swapA,gui.swapB];}gui.swapA=0;gui.swapB=0;}
   else if(a==='swapback'){if(gui.last)send({kind:'swap',n:gui.last[0],m:gui.last[1],t:Date.now()});gui.last=null;}
-  else if(a==='edit'){gui.edit=!gui.edit;gui.swapA=0;gui.swapB=0;gui.last=null;}
+  else if(a==='edit'){gui.edit=!gui.edit;gui.swapA=0;gui.swapB=0;gui.subN=0;gui.subTo='';gui.last=null;}
   else if(a==='reset')gui.resetAsk=true;
   else if(a==='resetno')gui.resetAsk=false;
   else if(a==='resetyes'){gui.resetAsk=false;gui.swapA=0;gui.swapB=0;send({kind:'gacha-reset',t:Date.now()});}
