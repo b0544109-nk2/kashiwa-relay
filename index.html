@@ -239,6 +239,7 @@ dl.terms dd{margin:0;font-weight:700}
 .g-legend i{width:14px;height:14px;border-radius:4px;border:2px solid #1D2B53;display:inline-block}
 .g-legend .l1 i{background:#C9EEFF}.g-legend .l2 i{background:var(--mint)}.g-legend .l3 i{background:var(--sun)}.g-legend .l4 i{background:transparent;border:2px dashed var(--mute)}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
+#r-end img.ec{display:block;width:100%;height:auto;border-radius:14px;border:3px solid var(--ink);margin:6px 0 10px}
 .plist{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:4px}.plist small{font-weight:700;opacity:.75;margin-left:4px}
 .chip{appearance:none;font:inherit;font-weight:900;font-size:14px;min-height:42px;padding:0 13px;border-radius:99px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--sun);color:#1D2B53}
@@ -443,6 +444,7 @@ dl.terms dd{margin:0;font-weight:700}
 <section id="record" role="tabpanel" aria-labelledby="t-record" hidden>
   <div class="card key" id="r-status" aria-live="polite"></div>
   <div class="card rec" id="r-panel" hidden></div>
+  <div class="card" id="r-end" hidden></div>
   <div class="card" id="r-pace" hidden></div>
   <div class="card" id="r-laps" hidden></div>
   <div class="card" id="r-people" hidden></div>
@@ -866,7 +868,7 @@ function head(img,title,tag){return '<div class="hd"><img class="ic" src="images
 function render(){
   if(!$('record'))return;
   var S=state(),now=Date.now(),h='';
-  bandRender(S);membersRender(S);
+  bandRender(S);membersRender(S);endRender(S);
   if(gui.phase!=='spin')renderGacha(S);
   /* 状況 */
   if(!CFG&&!DEMO){
@@ -970,6 +972,61 @@ function render(){
   $('r-sync').textContent=DEMO?'見本データ（この端末だけ）':loadErr?'読み込めませんでした：'+loadErr+'（電波を確認して「更新」）':lastOk?'最終更新 '+clockS(lastOk)+'（15秒ごとに自動更新）':'読み込み中…';
   $('r-mode').textContent=recMode?'記録係モードをやめる':'記録係モードにする';
 }
+
+/* ---------- エンドカード（完走したら画像を作る） ---------- */
+var endUrl='',endKey='';
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function loadImg(src){return new Promise(function(res){var i=new Image();i.onload=function(){res(i);};i.onerror=function(){res(null);};i.src=src;});}
+function makeEndCard(timeText,names){
+  var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;var c=cv.getContext('2d'),INK='#1D2B53',POP='#FF6B6B';
+  var D="'Mochiy Pop One',sans-serif",M="'Zen Maru Gothic',sans-serif";
+  var ready=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load('66px "Mochiy Pop One"','完走KASHIWAリレーマラソン0123456789:'),document.fonts.load('900 32px "Zen Maru Gothic"','柏の葉公園')]).catch(function(){}):Promise.resolve();
+  return ready.then(function(){return Promise.all([loadImg('images/sports_ekiden_woman.png'),loadImg('images/sports_ekiden_man.png')]);}).then(function(im){
+    c.fillStyle='#FFD23F';c.fillRect(0,0,W,H);
+    rr(c,36,36,W-72,H-72,56);c.fillStyle='#DDF3FF';c.fill();c.lineWidth=10;c.strokeStyle=INK;c.stroke();
+    var x0=100;
+    /* 日付・場所 */
+    c.font='900 32px '+M;var tg='12/5 柏の葉公園',tw=c.measureText(tg).width+56;
+    rr(c,x0,92,tw,62,31);c.fillStyle=POP;c.fill();c.lineWidth=5;c.stroke();c.fillStyle='#fff';c.textBaseline='middle';c.fillText(tg,x0+28,124);
+    /* タイトル */
+    c.fillStyle=INK;c.textBaseline='alphabetic';c.font='66px '+D;c.fillText('KASHIWA',x0,250);c.fillText('リレーマラソン',x0,326);
+    /* 完走！ */
+    c.font='150px '+D;c.lineJoin='round';c.lineWidth=12;c.strokeStyle=INK;c.strokeText('完走！',x0,500);c.fillStyle=POP;c.fillText('完走！',x0,500);
+    /* タイム */
+    c.font='120px '+D;var tmw=c.measureText(timeText).width+80;
+    rr(c,x0+10,540+12,tmw,170,36);c.fillStyle=INK;c.fill();
+    rr(c,x0,540,tmw,170,36);c.fillStyle='#fff';c.fill();c.lineWidth=8;c.strokeStyle=INK;c.stroke();
+    c.fillStyle=INK;c.textBaseline='middle';c.fillText(timeText,x0+40,630);
+    /* ひとこと */
+    c.font='900 36px '+M;c.textBaseline='alphabetic';c.fillText('42.195km・20周を '+names.length+'人でつないだよ',x0,790);
+    /* 名前バッジ */
+    c.font='900 28px '+M;var bx=x0,by=830,maxX=x0+640;
+    names.forEach(function(nm){var w=c.measureText(nm).width+40;if(bx+w>maxX&&bx>x0){bx=x0;by+=64;}
+      rr(c,bx,by,w,52,26);c.fillStyle='#fff';c.fill();c.lineWidth=4;c.strokeStyle=INK;c.stroke();c.fillStyle=INK;c.textBaseline='middle';c.fillText(nm,bx+20,by+27);bx+=w+12;});
+    /* いらすとや */
+    if(im[0])c.drawImage(im[0],W-36-260-220,H-36-120-im[0].height*220/im[0].width,220,im[0].height*220/im[0].width);
+    if(im[1])c.drawImage(im[1],W-36-40-300,H-36-120-im[1].height*300/im[1].width+10,300,im[1].height*300/im[1].width);
+    /* ハッシュタグ */
+    c.font='900 32px '+M;c.fillStyle=INK;c.textBaseline='alphabetic';c.fillText('#みんなでリレーマラソンチャレンジ2026',x0,H-80);
+    return cv.toDataURL('image/png');});}
+function endRender(S){
+  var E=$('r-end');if(!E)return;
+  var show=S.finished||DEMO;E.hidden=!show;if(!show)return;
+  var ms=S.finished?S.list[GOAL_LAPS-1].t-S.start.t:(S.start&&S.maxN?projGoal(S)-S.start.t:3.97*3600000);
+  var t=dur(ms),seen={},names=[];
+  RUNNERS.forEach(function(r){names.push(r.name);seen[r.name]=1;}); /* チーム全員 */
+  S.list.forEach(function(l){if(l.by&&!seen[l.by]){seen[l.by]=1;names.push(l.by);}});
+  var key=t+'|'+names.join(',');
+  E.innerHTML=head('undoukai_relay_white',S.finished?'完走おめでとう！':'エンドカード（見本）')+
+    (endUrl&&endKey===key?'<img class="ec" src="'+endUrl+'" alt="完走のエンドカード">':'<p class="small">作成中…</p>')+
+    '<div class="row"><a class="btn main" id="ec-dl" download="kashiwa-relay-2026.png" href="'+(endKey===key?endUrl:'#')+'">画像を保存</a>'+
+    '<button class="btn" type="button" id="ec-share">LINEなどで送る</button></div>'+
+    '<p class="small">保存できないときは、画像を長押しして保存してね。'+(S.finished?'':'見本モードでは、ゴール予想のタイムで作っています。')+'</p>';
+  if(endKey!==key){endKey=key;endUrl='';makeEndCard(t,names).then(function(u){if(endKey===key){endUrl=u;render();}});}
+  var sh=$('ec-share');if(sh)sh.onclick=function(){if(!endUrl)return;
+    fetch(endUrl).then(function(r){return r.blob();}).then(function(b){var f=new File([b],'kashiwa-relay-2026.png',{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],text:'#みんなでリレーマラソンチャレンジ2026'}).catch(function(){});
+      else{var a=$('ec-dl');if(a)a.click();}});};}
 
 /* ---------- メンバーと周回数（実績）：走った周●・走ってる●・これから○ ---------- */
 function membersRender(S){
